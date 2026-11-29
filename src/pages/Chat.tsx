@@ -356,7 +356,17 @@ export default function Chat() {
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const composerRef = useRef<HTMLDivElement | null>(null);
+  const [composerHeight, setComposerHeight] = useState(0);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    const composer = composerRef.current;
+    if (!composer) return;
+    const observer = new ResizeObserver(() => setComposerHeight(composer.getBoundingClientRect().height));
+    observer.observe(composer);
+    return () => observer.disconnect();
+  }, []);
 
   // Fetch credit balance on mount (best-effort)
   useEffect(() => {
@@ -1108,7 +1118,7 @@ export default function Chat() {
 
         {customProvidersError && <p role="alert" className="px-4 py-2 text-xs text-destructive">{customProvidersError}</p>}
 
-        <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-8 pb-48 sm:pb-40">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-3 sm:px-6 py-4 sm:py-8 pb-48 sm:pb-40 [--composer-min-space:12rem] sm:[--composer-min-space:10rem]" style={{ paddingBottom: `max(var(--composer-min-space), ${composerHeight}px)` }}>
           {(!active || active.messages.length === 0) && (
             <div className="max-w-3xl mx-auto text-center pt-12 sm:pt-20">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
@@ -1197,7 +1207,7 @@ export default function Chat() {
         </div>
 
         {/* Composer */}
-        <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-gradient-to-t from-background via-background to-transparent pt-8 sm:pt-10 safe-bottom">
+        <div ref={composerRef} className="absolute bottom-0 left-0 right-0 p-3 sm:p-4 bg-gradient-to-t from-background via-background to-transparent pt-8 sm:pt-10 safe-bottom">
           <div className="max-w-3xl mx-auto relative border border-border bg-card rounded-lg sm:rounded-xl shadow-lg focus-within:ring-1 focus-within:ring-primary focus-within:border-primary transition-all">
             <textarea
               ref={textareaRef}

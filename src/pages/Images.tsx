@@ -345,7 +345,7 @@ export default function Images() {
         {history.length > 0 && (
           <button
             onClick={clearAll}
-            className="text-xs font-mono text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5 py-2 -my-2 px-1 -mr-1"
+            className="shrink-0 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5 py-2 -my-2 px-1 -mr-1"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Clear all
@@ -369,13 +369,13 @@ export default function Images() {
               className="w-full bg-transparent px-4 py-3 text-base sm:text-sm resize-none focus:outline-none placeholder:text-muted-foreground/60 disabled:opacity-50"
             />
             <div className="border-t border-border px-3 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex min-w-0 items-center gap-2 flex-wrap">
                 <select
                   value={model}
                   onChange={(e) => setModel(e.target.value as ImageModelId)}
                   disabled={busy}
                   title="Image model"
-                  className="text-xs sm:text-sm font-mono bg-muted/40 border border-border rounded px-2 py-2 sm:py-1.5 focus:outline-none focus:border-primary/50 disabled:opacity-50"
+                  className="min-w-0 max-w-full text-xs sm:text-sm font-mono bg-muted/40 border border-border rounded px-2 py-2 sm:py-1.5 focus:outline-none focus:border-primary/50 disabled:opacity-50"
                 >
                   {IMAGE_MODELS.map((m) => (
                     <option key={m.id} value={m.id}>

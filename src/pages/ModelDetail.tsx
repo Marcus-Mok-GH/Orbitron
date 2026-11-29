@@ -112,16 +112,16 @@ print(response.choices[0].message.content)`,
         </Link>
         
         <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 basis-full lg:basis-0">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded bg-muted grid place-items-center shrink-0">
               <ProviderIcon provider={model.provider} className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight truncate">{model.name}</h1>
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight break-words lg:truncate">{model.name}</h1>
               <div className="flex items-center gap-2 sm:gap-3 mt-1 text-xs sm:text-sm text-muted-foreground font-mono flex-wrap">
                 <span>{model.provider}</span>
                 <span>•</span>
-                <span className="truncate max-w-[180px] sm:max-w-none">{model.id}</span>
+                <span className="break-all lg:truncate lg:max-w-none">{model.id}</span>
                 {stats.sampleSize > 0 && (
                   <>
                     <span className="hidden sm:inline">•</span>
@@ -144,7 +144,7 @@ print(response.choices[0].message.content)`,
         </div>
 
         {/* Big Stats Row */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mt-6 sm:mt-8">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mt-6 sm:mt-8">
           <div className="p-3 sm:p-4 rounded-lg border border-border bg-muted/10">
             <div className="text-xs text-muted-foreground font-mono mb-1">Input (1M)</div>
             <div className="text-lg sm:text-xl font-bold font-mono">${model.inputPrice.toFixed(2)}</div>
@@ -174,7 +174,7 @@ print(response.choices[0].message.content)`,
               )}
             </div>
           </div>
-          <div className="p-3 sm:p-4 rounded-lg border border-border bg-muted/10 col-span-2 md:col-span-1">
+          <div className="p-3 sm:p-4 rounded-lg border border-border bg-muted/10 col-span-2 lg:col-span-1">
             <div
               className="text-xs text-muted-foreground font-mono mb-1"
               title="Time to first token, measured from your real chats"

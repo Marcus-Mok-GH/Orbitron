@@ -54,8 +54,8 @@ function CommandPalette() {
 
   return (
     <div className="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm flex items-start justify-center pt-[10vh] sm:pt-[20vh]" onClick={() => setIsOpen(false)}>
-      <div className="w-full max-w-[90vw] sm:max-w-xl bg-card border border-border rounded-lg sm:rounded-xl shadow-xl sm:shadow-2xl overflow-hidden animate-fade-in" onClick={e => e.stopPropagation()}>
-        <div className="p-3 sm:p-4 border-b border-border flex items-center">
+      <div className="w-full max-w-[90vw] sm:max-w-xl bg-card border border-border rounded-lg sm:rounded-xl shadow-xl sm:shadow-2xl overflow-hidden animate-fade-in flex flex-col max-h-[calc(90dvh-1rem)] sm:max-h-[calc(80dvh-1rem)]" onClick={e => e.stopPropagation()}>
+        <div className="p-3 sm:p-4 border-b border-border flex items-center shrink-0">
           <input 
             autoFocus
             type="text" 
@@ -66,7 +66,7 @@ function CommandPalette() {
           />
           <div className="text-xs font-mono text-muted-foreground px-2 py-1 bg-muted rounded border border-border hidden sm:block">ESC</div>
         </div>
-        <div className="max-h-[60vh] overflow-y-auto">
+        <div className="max-h-[60vh] min-h-0 overflow-y-auto">
           {filtered.map(model => (
             <button 
               key={model.id}

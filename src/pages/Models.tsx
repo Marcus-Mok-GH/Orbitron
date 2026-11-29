@@ -213,12 +213,12 @@ export default function Models() {
                   setProviderOpen((o) => !o);
                   setSortOpen(false);
                 }}
-                className="w-full min-w-0 flex items-center justify-center gap-2 px-3 py-2 sm:py-1.5 bg-background border border-border rounded-md font-mono text-xs sm:text-sm hover:bg-accent transition-colors touch-target"
+                className="w-full min-w-0 flex items-center justify-center gap-1 px-1 sm:gap-2 sm:px-3 py-2 sm:py-1.5 bg-background border border-border rounded-md font-mono text-xs sm:text-sm hover:bg-accent transition-colors touch-target"
               >
                 <Filter className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline truncate">{providerLabel}</span><span className="sm:hidden truncate">Provider</span>
               </button>
               {providerOpen && (
-                <div className="absolute left-0 mt-1 z-20 w-48 max-w-[70vw] bg-background border border-border rounded-md shadow-lg py-1 font-mono text-sm">
+                <div className="absolute left-0 mt-1 z-20 w-48 max-w-[70vw] max-h-[40dvh] overflow-y-auto md:max-h-none bg-background border border-border rounded-md shadow-lg py-1 font-mono text-sm">
                   <MenuItem
                     selected={provider === "all"}
                     onClick={() => {
@@ -253,7 +253,7 @@ export default function Models() {
                   setProviderOpen(false);
                   setSortOpen(false);
                 }}
-                className="w-full min-w-0 flex items-center justify-center gap-2 px-3 py-2 sm:py-1.5 bg-background border border-border rounded-md font-mono text-xs sm:text-sm hover:bg-accent transition-colors touch-target"
+                className="w-full min-w-0 flex items-center justify-center gap-1 px-1 sm:gap-2 sm:px-3 py-2 sm:py-1.5 bg-background border border-border rounded-md font-mono text-xs sm:text-sm hover:bg-accent transition-colors touch-target"
               >
                 <Sparkles className="w-4 h-4 shrink-0" /> <span className="hidden sm:inline truncate">{modalityLabel}</span><span className="sm:hidden truncate">Mod.</span>
               </button>
@@ -292,7 +292,7 @@ export default function Models() {
                   setSortOpen((o) => !o);
                   setProviderOpen(false);
                 }}
-                className="w-full min-w-0 flex items-center justify-center gap-2 px-3 py-2 sm:py-1.5 bg-background border border-border rounded-md font-mono text-xs sm:text-sm hover:bg-accent transition-colors touch-target"
+                className="w-full min-w-0 flex items-center justify-center gap-1 px-1 sm:gap-2 sm:px-3 py-2 sm:py-1.5 bg-background border border-border rounded-md font-mono text-xs sm:text-sm hover:bg-accent transition-colors touch-target"
               >
                 <ArrowUpDown className="w-4 h-4 shrink-0" />
                 <span className="hidden sm:inline">Sort:</span>

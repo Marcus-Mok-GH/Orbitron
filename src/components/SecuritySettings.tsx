@@ -288,7 +288,7 @@ export function SecuritySettings() {
   const inputClass =
     "w-full min-w-0 bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50";
   const buttonClass =
-    "inline-flex items-center justify-center gap-2 px-4 py-2 border border-border rounded-md text-sm font-medium hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed";
+    "touch-target inline-flex items-center justify-center gap-2 px-4 py-2 border border-border rounded-md text-sm font-medium hover:bg-muted disabled:opacity-50 disabled:cursor-not-allowed";
 
   return (
     <div className="space-y-6">
@@ -460,7 +460,7 @@ export function SecuritySettings() {
               !!sessionsError ||
               otherSessionCount === 0
             }
-            className="shrink-0 inline-flex items-center justify-center gap-2 px-3 py-2 border border-border rounded-md text-xs font-medium hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="touch-target shrink-0 inline-flex items-center justify-center gap-2 px-3 py-2 border border-border rounded-md text-xs font-medium hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             title={
               otherSessionCount === 0
                 ? "No other active sessions"
@@ -484,10 +484,10 @@ export function SecuritySettings() {
         {sessionsError ? (
           <div className="border border-yellow-500/40 bg-yellow-500/10 text-yellow-200 rounded-md px-4 py-3 text-sm font-mono flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>{sessionsError}</span>
+            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{sessionsError}</span>
             <button
               onClick={() => void refreshSessions()}
-              className="underline shrink-0"
+              className="underline shrink-0 touch-target"
             >
               Retry
             </button>
@@ -511,7 +511,7 @@ export function SecuritySettings() {
                   <Monitor className="w-4 h-4 mt-0.5 text-muted-foreground shrink-0" />
                   <div className="min-w-0">
                     <div className="text-sm font-medium flex items-center gap-2 flex-wrap">
-                      {s.device}
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{s.device}</span>
                       {s.current && (
                         <span className="px-1.5 py-0.5 rounded bg-green-500/20 text-green-400 text-[10px] font-mono uppercase">
                           this device
@@ -519,7 +519,7 @@ export function SecuritySettings() {
                       )}
                     </div>
                     <div className="text-xs text-muted-foreground font-mono mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
-                      <span>{s.ip ?? "ip unknown"}</span>
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{s.ip ?? "ip unknown"}</span>
                       <span className="hidden sm:inline">
                         id {s.id.slice(0, 8)}…
                       </span>
@@ -536,7 +536,7 @@ export function SecuritySettings() {
                   <button
                     onClick={() => void revokeSession(s.id)}
                     disabled={revoking || loadingSessions}
-                    className="self-start sm:self-center shrink-0 px-3 py-2 border border-border rounded-md text-xs hover:bg-muted disabled:opacity-50"
+                    className="touch-target self-start sm:self-center shrink-0 px-3 py-2 border border-border rounded-md text-xs hover:bg-muted disabled:opacity-50"
                     aria-label={`Sign out ${s.device}`}
                   >
                     {revoking ? "Please wait…" : "Sign out"}
@@ -595,7 +595,7 @@ export function SecuritySettings() {
                   deleting ||
                   deleteConfirmText.trim().toLowerCase() !== DELETE_PHRASE
                 }
-                className="inline-flex items-center justify-center gap-2 bg-destructive text-destructive-foreground text-sm font-medium px-4 py-2 rounded-md hover:bg-destructive/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
+                className="touch-target inline-flex items-center justify-center gap-2 bg-destructive text-destructive-foreground text-sm font-medium px-4 py-2 rounded-md hover:bg-destructive/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
               >
                 {deleting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

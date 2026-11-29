@@ -199,7 +199,7 @@ export default function Usage() {
               </div>
 
               <div className="grid lg:grid-cols-2 gap-6 sm:gap-8">
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-medium mb-4">Top Models by Spend</h3>
                   {summary.topBySpend.length === 0 ? (
                     <p className="text-xs text-muted-foreground font-mono">
@@ -226,7 +226,7 @@ export default function Usage() {
                     </div>
                   )}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-medium mb-4">Top Models by Requests</h3>
                   {summary.topByRequests.length === 0 ? (
                     <p className="text-xs text-muted-foreground font-mono">

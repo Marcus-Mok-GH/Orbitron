@@ -766,7 +766,7 @@ export default function Keys() {
         <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-card border border-border rounded-lg shadow-xl w-full max-w-lg p-4 sm:p-6 max-h-[90dvh] overflow-y-auto animate-fade-in">
             <div className="flex items-start justify-between gap-4 mb-4">
-              <div>
+              <div className="min-w-0 [overflow-wrap:anywhere]">
                 <h2 className="text-lg sm:text-xl font-bold">Save your API key</h2>
                 <p className="text-sm text-muted-foreground mt-1">
                   This is the only time we'll show <span className="text-foreground">{revealedKey.name}</span>'s
@@ -775,7 +775,7 @@ export default function Keys() {
               </div>
               <button
                 onClick={() => setRevealedKey(null)}
-                className="p-1 -mt-1 -mr-1 text-muted-foreground hover:text-foreground"
+                className="shrink-0 p-1 -mt-1 -mr-1 text-muted-foreground hover:text-foreground"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />

@@ -1004,7 +1004,7 @@ export default function Docs() {
             </ol>
 
             <h3 className="text-lg font-bold mb-3">Popular Models</h3>
-            <div className="border border-border rounded-lg overflow-hidden">
+            <div className="border border-border rounded-lg overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-muted/30">
                   <tr>
