@@ -155,7 +155,7 @@ class AuthStorage implements IAuthStorage {
     // Single-statement upsert with atomic welcome bonus.
     //
     // Why this shape:
-    //   - The $5 bonus (500 cents) and welcome_credit_granted_at are written
+    //   - The $1 bonus (100 cents) and welcome_credit_granted_at are written
     //     directly in the INSERT. ON CONFLICT DO UPDATE intentionally omits
     //     those two columns so re-logins preserve the existing balance/flag.
     //   - We can't do a separate UPDATE on users in a sibling CTE: PG's
@@ -173,7 +173,7 @@ class AuthStorage implements IAuthStorage {
            created_at, updated_at,
            credit_balance_cents, welcome_credit_granted_at
          )
-         VALUES ($1, $2, $3, $4, $5, NOW(), NOW(), 500, NOW())
+         VALUES ($1, $2, $3, $4, $5, NOW(), NOW(), 100, NOW())
          ON CONFLICT (id) DO UPDATE SET
            email = EXCLUDED.email,
            first_name = EXCLUDED.first_name,
@@ -184,7 +184,7 @@ class AuthStorage implements IAuthStorage {
                    created_at, updated_at, (xmax = 0) AS inserted
        ), audit AS (
          INSERT INTO credit_grants (user_id, amount_cents, reason, description)
-         SELECT id, 500, 'welcome', 'Welcome bonus'
+         SELECT id, 100, 'welcome', 'Welcome bonus'
            FROM upserted WHERE inserted = true
          RETURNING user_id
        )

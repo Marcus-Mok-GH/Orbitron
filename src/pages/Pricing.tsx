@@ -15,7 +15,7 @@ const included = [
 const promises = [
   { label: "Monthly fee", value: "$0" },
   { label: "Markup", value: "0%" },
-  { label: "Free credit", value: "$5" },
+  { label: "Free credit", value: "$1" },
 ];
 
 export default function Pricing() {
@@ -31,7 +31,7 @@ export default function Pricing() {
         </h1>
         <p className="text-sm sm:text-lg text-muted-foreground font-mono leading-relaxed">
           {modelCount} models from {labCount} labs, metered per token at list price. No seats, no markup, no
-          subscription. Start with $5 in free credits.
+          subscription. Start with $1 in free credits.
         </p>
       </header>
 
@@ -44,7 +44,7 @@ export default function Pricing() {
                 <Sparkles className="h-4 w-4 text-primary" />
                 <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">Start here</span>
               </div>
-              <h2 className="mt-3 text-xl sm:text-2xl font-bold tracking-tight">Your $5 goes straight to tokens.</h2>
+              <h2 className="mt-3 text-xl sm:text-2xl font-bold tracking-tight">Your $1 goes straight to tokens.</h2>
               <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
                 Create an account, generate a key, and make your first call in a minute. Every request is metered
                 against your balance at the model's list price — nothing else.
@@ -155,7 +155,7 @@ export default function Pricing() {
       <section className="container mx-auto px-4 max-w-5xl pb-12 sm:pb-20">
         <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div>
-            <div className="text-base font-semibold tracking-tight">Try it with $5 on us.</div>
+            <div className="text-base font-semibold tracking-tight">Try it with $1 on us.</div>
             <p className="mt-1 font-mono text-xs text-muted-foreground">
               One key for all {modelCount} models, metered per token. No card, no subscription.
             </p>

@@ -114,7 +114,7 @@ const response = await client.chat.completions.create({
             </Link>
           </div>
           <p className="mt-4 text-xs font-mono text-muted-foreground">
-            Starts with $5 in free credits. Already have an account?{" "}
+            Starts with $1 in free credits. Already have an account?{" "}
             <Link to="/keys" className="underline hover:text-foreground">Manage your keys →</Link>
           </p>
         </div>
@@ -285,7 +285,7 @@ const response = await client.chat.completions.create({
 
           <div className="mt-8 flex flex-col gap-4 rounded-2xl border border-border bg-card/60 p-5 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
-              <div className="text-base font-semibold tracking-tight">Start with $5 in free credits.</div>
+              <div className="text-base font-semibold tracking-tight">Start with $1 in free credits.</div>
               <p className="mt-1 font-mono text-xs text-muted-foreground">
                 No card required. Generate a key and make your first call in a minute.
               </p>

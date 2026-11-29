@@ -46,7 +46,7 @@ function formatDate(iso: string): string {
 /**
  * Billing & Credits.
  *
- * Real balance + grant history come from /api/credits. New users get a $5
+ * Real balance + grant history come from /api/credits. New users get a $1
  * welcome bonus on first sign-in; existing users received a one-time $100
  * launch bonus. Top-ups and invoices remain placeholders until a payment
  * provider is connected.
@@ -108,7 +108,7 @@ export default function Credits() {
             )}
             <p className="text-xs text-muted-foreground mt-3 max-w-md">
               {data?.welcomeGrantedAt && !data?.legacyGrantedAt
-                ? "Includes your $5 welcome bonus. Use it across any model — credits never expire."
+                ? "Includes your welcome bonus. Use it across any model — credits never expire."
                 : data?.legacyGrantedAt
                   ? "Includes a one-time $100 launch bonus for early accounts. Thanks for being here from the start."
                   : "Credits never expire and can be used across every model."}

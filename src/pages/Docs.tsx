@@ -872,10 +872,10 @@ export default function Docs() {
             <h3 className="text-lg font-bold mb-3">Response</h3>
             <div className="rounded-lg border border-border overflow-hidden">
               <div className="flex items-center justify-end border-b border-border bg-muted/30 px-4 py-2">
-                <CopyButton text={'{"balanceCents":500,"balanceUsd":5.00,"welcomeGrantedAt":"2025-01-01T00:00:00Z","grants":[]}'} />
+                <CopyButton text={'{"balanceCents":100,"balanceUsd":1.00,"welcomeGrantedAt":"2025-01-01T00:00:00Z","grants":[]}'} />
               </div>
               <pre className="p-3 sm:p-4 text-xs sm:text-sm font-mono text-muted-foreground bg-card overflow-x-auto">
-                <code>{`{\n  "balanceCents": 500,\n  "balanceUsd": 5.00,\n  "welcomeGrantedAt": "2025-01-01T00:00:00Z",\n  "legacyGrantedAt": "2025-01-10T00:00:00Z",\n  "grants": [\n    {\n      "id": "grant_123",\n      "amountCents": 1000,\n      "amountUsd": 10.00,\n      "reason": "purchase",\n      "description": "Added $10 credit",\n      "createdAt": "2025-01-15T12:00:00Z"\n    }\n  ]\n}`}</code>
+                <code>{`{\n  "balanceCents": 100,\n  "balanceUsd": 1.00,\n  "welcomeGrantedAt": "2025-01-01T00:00:00Z",\n  "legacyGrantedAt": "2025-01-10T00:00:00Z",\n  "grants": [\n    {\n      "id": "grant_123",\n      "amountCents": 1000,\n      "amountUsd": 10.00,\n      "reason": "purchase",\n      "description": "Added $10 credit",\n      "createdAt": "2025-01-15T12:00:00Z"\n    }\n  ]\n}`}</code>
               </pre>
             </div>
           </section>

@@ -6,7 +6,7 @@ A multi-model LLM gateway UI (think OpenRouter), branded **Orbitron**. One API k
 
 Every user has a real `credit_balance_cents` on the `users` row plus a `credit_grants` audit table. Two grant types ship today:
 
-- **Welcome bonus** — $5 (500 cents) granted atomically when a user is first inserted by Replit Auth's `upsertUser`. The grant is encoded directly in the INSERT (so the new row already has the balance set) and is gated by `xmax = 0` so re-logins never re-grant. Idempotency flag: `welcome_credit_granted_at`.
+- **Welcome bonus** — $1 (100 cents) granted atomically when a user is first inserted by Replit Auth's `upsertUser`. The grant is encoded directly in the INSERT (so the new row already has the balance set) and is gated by `xmax = 0` so re-logins never re-grant. Idempotency flag: `welcome_credit_granted_at`.
 - **Legacy bonus** — $100 (10,000 cents) one-time backfill applied during `ensureSchema()` on first boot of the credits feature. Targets every user that pre-dates the welcome bonus (`welcome_credit_granted_at IS NULL AND legacy_credit_granted_at IS NULL`). Idempotent: re-running `ensureSchema` is a no-op once `legacy_credit_granted_at` is set.
 
 `GET /api/credits` (auth required) returns `{ balanceCents, balanceUsd, welcomeGrantedAt, legacyGrantedAt, grants: [...] }`. The Credits page renders the live balance and the grant history; paid top-ups, invoices, and usage deductions are still unwired and shown as explicit empty states.
@@ -36,7 +36,7 @@ Image prices are non-zero per model in `IMAGE_PRICE_USD` (`gpt-image-1=$0.04`, `
   `@neon/neon-js` (`VITE_NEON_AUTH_URL`); the session cookie lives on Neon's auth domain, so the
   SPA forwards the JWT from `session.access_token` as `Authorization: Bearer <token>` and the
   Express API verifies it against `NEON_AUTH_JWKS_URL` (see `server/neonAuth.ts`). Verified
-  users are upserted into the app's `users` table on first request (which is where the $5
+  users are upserted into the app's `users` table on first request (which is where the $1
   welcome credit fires). Personal API keys hashed with SHA-256 (only the prefix is stored in
   plaintext for display).
 

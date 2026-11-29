@@ -4,7 +4,7 @@ import { useAuth, authClient } from "../lib/auth";
 
 /**
  * Email + password sign-up backed by Neon Auth (Managed Better Auth).
- * New users get the $5 welcome credit via the server's upsert-on-first-login.
+ * New users get the $1 welcome credit via the server's upsert-on-first-login.
  */
 export default function Signup() {
   const navigate = useNavigate();
@@ -54,7 +54,7 @@ export default function Signup() {
 
         <h1 className="text-2xl font-bold tracking-tight mb-2 text-center">Create your account</h1>
         <p className="text-muted-foreground text-sm mb-8 font-mono text-center">
-          Starts with a $5 welcome credit.
+          Starts with a $1 welcome credit.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
