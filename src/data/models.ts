@@ -345,7 +345,7 @@ export const models: Model[] = [
   },
   {
     id: "mistralai/mistral-large-3",
-    name: "Mistral Large 3",
+    name: "Mistral Large 4",
     provider: "Mistral",
     contextWindow: 256000,
     inputPrice: 0.375,
