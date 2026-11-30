@@ -87,7 +87,7 @@ export default function Calculator() {
                 className={
                   active
                     ? "rounded-full border border-primary/40 bg-primary/[0.1] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-primary"
-                    : "rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
+                    : "rounded-full border border-border bg-card/40 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 }
               >
                 {preset.label} · {preset.input}M / {preset.output}M
@@ -115,7 +115,7 @@ export default function Calculator() {
                     </span>
                   )}
                   {model.openWeights && (
-                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-emerald-300/80">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-emerald-800 dark:text-emerald-300">
                       open weights
                     </span>
                   )}
@@ -124,7 +124,7 @@ export default function Calculator() {
                   <span className="size-1.5 rounded-full" style={{ backgroundColor: provider?.color }} />
                   {provider?.name}
                 </div>
-                <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-white/[0.05]">
+                <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-muted">
                   <div className="h-full rounded-full bg-gradient-to-r from-primary/60 to-primary" style={{ width: `${width}%` }} />
                 </div>
               </div>

@@ -1,6 +1,6 @@
-# Orbitron
+# Span (Orbitron codebase)
 
-LLM gateway app (OpenRouter-style UI). React/Vite SPA + Express server (`server/`), deployed as a Zo user service.
+LLM gateway app branded as Span. React/Vite SPA + Express server (`server/`), deployed as a Zo user service. Keep legacy identifiers, API contracts, auth configuration, and service names stable during visual rebrands.
 
 ## Auth: Neon Auth (Managed Better Auth)
 
@@ -32,7 +32,7 @@ LLM gateway app (OpenRouter-style UI). React/Vite SPA + Express server (`server/
 
 ## Security settings
 
-- `src/components/SecuritySettings.tsx` owns password changes, email verification, sessions and account deletion; `src/pages/ResetPassword.tsx` provides the public email-code reset flow.
+- `src/components/SecuritySettings.tsx` owns password changes, email verification and sessions; `src/pages/ResetPassword.tsx` provides the public email-code reset flow.
 - Use Neon browser SDK session controls; session cookies live on Neon's domain. Session IDs come from `getSession()`, never a user-agent guess. `/api/auth/sessions` returns metadata and full IDs, never session tokens.
 - `src/lib/emailSecurity.ts` calls the supported Email OTP endpoints through the SDK's typed `$fetch` (the bundled client types omit plugin helpers).
 - Account deletion removes the Neon identity and app data in one database transaction. API keys cannot delete accounts; deleted identities must not be recreated by an unexpired JWT.

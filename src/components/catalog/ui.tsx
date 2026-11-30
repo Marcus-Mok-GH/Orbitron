@@ -10,9 +10,9 @@ import { cn } from "../../lib/catalogUtils";
 
 const buttonVariants = {
   primary:
-    "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_24px_-6px_hsl(38_96%_56%/0.6)]",
-  outline: "border border-white/15 bg-white/[0.03] text-foreground hover:bg-white/[0.07] hover:border-white/25",
-  ghost: "text-muted-foreground hover:text-foreground hover:bg-white/[0.05]",
+    "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_24px_-6px_hsl(var(--primary)/0.35)]",
+  outline: "border border-border bg-card/40 text-foreground hover:bg-accent hover:border-primary/30",
+  ghost: "text-muted-foreground hover:text-foreground hover:bg-accent",
 } as const;
 
 const buttonSizes = {
@@ -66,9 +66,9 @@ export function Badge({
   tone?: "default" | "open" | "closed" | "accent";
 }) {
   const tones = {
-    default: "border-white/10 bg-white/[0.04] text-muted-foreground",
-    open: "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300",
-    closed: "border-sky-400/20 bg-sky-400/[0.06] text-sky-300",
+    default: "border-border bg-muted/50 text-muted-foreground",
+    open: "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-800 dark:text-emerald-300",
+    closed: "border-sky-400/20 bg-sky-400/[0.06] text-sky-800 dark:text-sky-300",
     accent: "border-primary/30 bg-primary/[0.08] text-primary",
   } as const;
   return (
@@ -88,7 +88,7 @@ export function Chip({ children, className }: { children: ReactNode; className?:
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-xs text-muted-foreground",
+        "inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card/50 px-3 py-1 text-xs text-muted-foreground",
         className
       )}
     >
@@ -101,7 +101,7 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
   return (
     <input
       className={cn(
-        "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20",
+        "h-10 w-full rounded-xl border border-input bg-background/70 px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20",
         className
       )}
       {...rest}
@@ -113,7 +113,7 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
   return (
     <select
       className={cn(
-        "h-10 w-full appearance-none rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm text-foreground focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20",
+        "h-10 w-full appearance-none rounded-xl border border-input bg-background/70 px-3 text-sm text-foreground focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20",
         className
       )}
       {...rest}

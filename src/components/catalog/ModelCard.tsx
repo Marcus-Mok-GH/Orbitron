@@ -25,7 +25,7 @@ export function ModelCard({ model }: { model: Model }) {
   return (
     <Link
       to={`/models/${model.slug}`}
-      className="panel group relative flex flex-col gap-4 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-white/15 hover:bg-white/[0.04]"
+      className="panel group relative flex flex-col gap-4 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-accent/40"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
@@ -43,7 +43,7 @@ export function ModelCard({ model }: { model: Model }) {
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{model.summary}</p>
       </div>
 
-      <div className="mt-auto grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-4">
+      <div className="mt-auto grid grid-cols-3 gap-2 border-t border-border/70 pt-4">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">Context</p>
           <p className="mt-0.5 font-mono text-sm tabular-nums">{formatTokens(model.contextWindow)}</p>

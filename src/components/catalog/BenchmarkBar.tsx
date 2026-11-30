@@ -24,7 +24,7 @@ export function BenchmarkBar({
           {isPercent ? `${value.toFixed(1)}%` : value.toLocaleString("en-US")}
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
         <div
           className={cn("h-full rounded-full", dim ? "bg-white/25" : "bg-gradient-to-r from-primary/80 to-primary")}
           style={{ width: `${fill}%` }}

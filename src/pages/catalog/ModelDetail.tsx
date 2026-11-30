@@ -168,7 +168,7 @@ export default function ModelDetail() {
                 <Link
                   key={other.slug}
                   to={`/compare?a=${model.slug}&b=${other.slug}`}
-                  className="group flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3 text-sm transition-colors hover:border-white/15 hover:bg-white/[0.05]"
+                  className="group flex items-center justify-between rounded-xl border border-border/70 bg-card/40 px-4 py-3 text-sm transition-colors hover:border-primary/30 hover:bg-accent/50"
                 >
                   <span>vs {other.name}</span>
                   <ArrowUpRight className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary" />

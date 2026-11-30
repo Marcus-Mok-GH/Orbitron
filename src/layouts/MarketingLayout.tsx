@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Outlet, Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import { BrandLockup } from "../components/Brand";
 
 type AggregateStatus = "operational" | "degraded" | "down" | "loading";
 
@@ -50,11 +51,8 @@ export function MarketingLayout() {
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 safe-top">
         <div className="container mx-auto px-4 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-6">
-            <Link to="/" className="flex items-center gap-2 font-mono font-bold tracking-tighter text-sm sm:text-base">
-              <div className="w-5 h-5 bg-foreground rounded-sm grid place-items-center">
-                <div className="w-2 h-2 bg-background rounded-sm" />
-              </div>
-              SWITCHBOARD
+            <Link to="/" className="flex items-center">
+              <BrandLockup markClassName="size-6" textClassName="text-base" />
             </Link>
             <nav className="hidden md:flex items-center gap-4 sm:gap-6 text-sm font-medium">
               <Link to="/explore" className="text-muted-foreground hover:text-foreground transition-colors">Explore</Link>
@@ -158,9 +156,7 @@ export function MarketingLayout() {
       <footer className="border-t border-border py-8 sm:py-12 bg-muted/20">
         <div className="container mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
           <div>
-            <div className="flex items-center gap-2 font-mono font-bold tracking-tighter mb-4">
-              SWITCHBOARD
-            </div>
+            <BrandLockup className="mb-4" markClassName="size-6" textClassName="text-base" />
             <p className="text-sm text-muted-foreground">The neutral gateway to every frontier model.</p>
           </div>
           <div>

@@ -16,6 +16,7 @@ import {
   UserCircle2,
 } from "lucide-react";
 import { useAuth, displayNameFor, initialsFor } from "../lib/auth";
+import { BrandLockup } from "../components/Brand";
 
 export function AppLayout() {
   const location = useLocation();
@@ -81,11 +82,8 @@ export function AppLayout() {
   const Sidebar = (
     <div className="flex flex-col h-full bg-muted/10">
       <div className="h-14 border-b border-border flex items-center justify-between px-4 shrink-0">
-        <Link to="/" className="flex items-center gap-2 font-mono font-bold tracking-tighter">
-          <div className="w-5 h-5 bg-foreground rounded-sm grid place-items-center">
-            <div className="w-2 h-2 bg-background rounded-sm" />
-          </div>
-          SWITCHBOARD
+        <Link to="/" className="flex items-center">
+          <BrandLockup markClassName="size-5" textClassName="text-sm" />
         </Link>
         <button
           className="md:hidden p-2 -mr-1 rounded-md hover:bg-muted"
@@ -224,11 +222,8 @@ export function AppLayout() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <Link to="/" className="flex items-center gap-2 font-mono font-bold tracking-tighter text-xs sm:text-sm">
-              <div className="w-4 h-4 bg-foreground rounded-sm grid place-items-center">
-                <div className="w-1.5 h-1.5 bg-background rounded-sm" />
-              </div>
-              SWITCHBOARD
+            <Link to="/" className="flex items-center">
+              <BrandLockup markClassName="size-5" textClassName="text-sm" />
             </Link>
             <Link
               to="/settings"

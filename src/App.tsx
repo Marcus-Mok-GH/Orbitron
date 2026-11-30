@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 import { MarketingLayout } from "./layouts/MarketingLayout";
 import { AppLayout } from "./layouts/AppLayout";
@@ -100,10 +100,6 @@ function CommandPalette() {
 }
 
 export default function App() {
-  React.useEffect(() => {
-    document.documentElement.classList.add('dark');
-  }, []);
-
   return (
     <>
       <CommandPalette />

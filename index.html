@@ -1,16 +1,53 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="theme-color" content="#101512" />
     <meta name="color-scheme" content="dark light" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
-    <title>The unified gateway to every frontier model</title>
-    <meta name="description" content="One API, every frontier model. Route prompts across OpenAI, Anthropic, and Google with a single key. Pay-per-token, no markup, instant access to the latest releases." />
+    <meta name="application-name" content="Span" />
+    <title>Span — one API for every model</title>
+    <meta name="description" content="One clear path to leading AI models. Use a single API with transparent per-token pricing and no markup." />
+    <meta property="og:title" content="Span — one API for every model" />
+    <meta property="og:description" content="A clear, unified gateway to leading AI models." />
+    <meta property="og:type" content="website" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const media = matchMedia("(prefers-color-scheme: dark)");
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const readTheme = () => {
+          try {
+            const saved = JSON.parse(localStorage.getItem("orbitron.preferences.v1") || "null");
+            if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+              if (saved.theme === "light" || saved.theme === "dark" || saved.theme === "system") {
+                return saved.theme;
+              }
+            }
+          } catch {
+            /* Malformed or unavailable preferences fall back to the system theme. */
+          }
+          return "system";
+        };
+        const applyTheme = (theme, systemDark = media.matches) => {
+          const dark = theme === "dark" || (theme === "system" && systemDark);
+          root.classList.toggle("dark", dark);
+          themeColor?.setAttribute("content", dark ? "#101512" : "#f4f3ed");
+        };
+
+        applyTheme(readTheme());
+        media.addEventListener("change", (event) => {
+          // Settings owns a temporary listener while mounted; avoid applying twice.
+          if (root.dataset.themeManagedBySettings === "true") return;
+          const theme = readTheme();
+          if (theme === "system") applyTheme(theme, event.matches);
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
