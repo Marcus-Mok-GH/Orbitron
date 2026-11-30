@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { emailSecurity } from "../lib/emailSecurity";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Loader2, LogOut, Monitor } from "lucide-react";
+import { AlertTriangle, Loader2, LogOut, Monitor, Trash2 } from "lucide-react";
 import { authClient, authFetch, useAuth } from "../lib/auth";
 
 function messageFor(error: unknown): string {
@@ -70,6 +70,51 @@ export function SecuritySettings() {
   const [sessionsError, setSessionsError] = useState<string | null>(null);
   const [revoking, setRevoking] = useState(false);
   const [revokeNotice, setRevokeNotice] = useState<string | null>(null);
+
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const DELETE_PHRASE = "delete my account";
+
+  async function deleteAccount() {
+    if (deleteConfirmText.trim().toLowerCase() !== DELETE_PHRASE) return;
+    if (
+      !window.confirm(
+        "This will permanently delete your account, API keys, usage history, " +
+          "credits, and shared chats. There is no undo. Continue?",
+      )
+    ) {
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const res = await authFetch("/api/account/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ confirm: deleteConfirmText.trim() }),
+      });
+      if (!res.ok && res.status !== 204) {
+        let msg = `HTTP ${res.status}`;
+        try {
+          const data = (await res.json()) as { error?: { message?: string } };
+          if (data.error?.message) msg = data.error.message;
+        } catch {
+          /* response wasn't JSON — keep the status code */
+        }
+        throw new Error(msg);
+      }
+      await authClient.signOut().catch(() => undefined);
+      window.location.href = "/";
+    } catch (err) {
+      console.error("Account deletion failed:", err);
+      setDeleteError(
+        err instanceof Error ? err.message : "Failed to delete account",
+      );
+      setDeleting(false);
+    }
+  }
 
   const refreshSessions = useCallback(async () => {
     setLoadingSessions(true);
@@ -501,6 +546,67 @@ export function SecuritySettings() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* Danger zone — permanent account deletion */}
+      <div className="border border-destructive/40 rounded-lg p-4 sm:p-5 bg-destructive/5">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <h3 className="font-bold text-sm">Delete account</h3>
+            <p className="text-xs text-muted-foreground font-mono mt-1">
+              Permanently removes your profile, API keys, usage history, credit
+              balance, and shared chat links. This cannot be undone.
+            </p>
+            <div className="mt-4 space-y-3">
+              <div>
+                <label
+                  htmlFor="delete-confirm"
+                  className="text-xs font-mono text-muted-foreground"
+                >
+                  Type{" "}
+                  <span className="font-bold text-foreground">
+                    {DELETE_PHRASE}
+                  </span>{" "}
+                  to confirm
+                </label>
+                <input
+                  id="delete-confirm"
+                  type="text"
+                  autoComplete="off"
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  disabled={deleting}
+                  className="mt-1 w-full sm:w-80 bg-background border border-border rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-destructive"
+                  placeholder={DELETE_PHRASE}
+                />
+              </div>
+              {deleteError && (
+                <div
+                  role="alert"
+                  className="text-xs font-mono text-destructive"
+                >
+                  {deleteError}
+                </div>
+              )}
+              <button
+                onClick={() => void deleteAccount()}
+                disabled={
+                  deleting ||
+                  deleteConfirmText.trim().toLowerCase() !== DELETE_PHRASE
+                }
+                className="touch-target inline-flex items-center justify-center gap-2 bg-destructive text-destructive-foreground text-sm font-medium px-4 py-2 rounded-md hover:bg-destructive/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
+              >
+                {deleting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+                {deleting ? "Deleting…" : "Delete my account"}
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

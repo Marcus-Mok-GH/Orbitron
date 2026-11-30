@@ -180,9 +180,9 @@ export default function Compare() {
                     return (
                       <td key={model.slug} className="px-5 py-3">
                         {has ? (
-                          <Check className="size-4 text-emerald-400" />
+                          <Check className="size-4 text-emerald-700 dark:text-emerald-400" />
                         ) : (
-                          <Minus className="size-4 text-muted-foreground/40" />
+                          <Minus className="size-4 text-muted-foreground/80" />
                         )}
                       </td>
                     );

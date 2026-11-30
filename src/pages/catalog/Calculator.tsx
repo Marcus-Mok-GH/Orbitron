@@ -115,7 +115,7 @@ export default function Calculator() {
                     </span>
                   )}
                   {model.openWeights && (
-                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-emerald-300/80">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-emerald-800 dark:text-emerald-300">
                       open weights
                     </span>
                   )}

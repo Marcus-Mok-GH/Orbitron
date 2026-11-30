@@ -18,16 +18,34 @@
     <script>
       (() => {
         const root = document.documentElement;
-        try {
-          const saved = JSON.parse(localStorage.getItem("orbitron.preferences.v1") || "{}");
-          const dark = saved.theme === "dark" || (saved.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        const media = matchMedia("(prefers-color-scheme: dark)");
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const readTheme = () => {
+          try {
+            const saved = JSON.parse(localStorage.getItem("orbitron.preferences.v1") || "null");
+            if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+              if (saved.theme === "light" || saved.theme === "dark" || saved.theme === "system") {
+                return saved.theme;
+              }
+            }
+          } catch {
+            /* Malformed or unavailable preferences fall back to the system theme. */
+          }
+          return "system";
+        };
+        const applyTheme = (theme, systemDark = media.matches) => {
+          const dark = theme === "dark" || (theme === "system" && systemDark);
           root.classList.toggle("dark", dark);
-          document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#101512" : "#f4f3ed");
-        } catch {
-          const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-          root.classList.toggle("dark", dark);
-          document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#101512" : "#f4f3ed");
-        }
+          themeColor?.setAttribute("content", dark ? "#101512" : "#f4f3ed");
+        };
+
+        applyTheme(readTheme());
+        media.addEventListener("change", (event) => {
+          // Settings owns a temporary listener while mounted; avoid applying twice.
+          if (root.dataset.themeManagedBySettings === "true") return;
+          const theme = readTheme();
+          if (theme === "system") applyTheme(theme, event.matches);
+        });
       })();
     </script>
   </head>

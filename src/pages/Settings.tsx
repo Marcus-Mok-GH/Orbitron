@@ -37,14 +37,43 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 
 const PREFS_STORAGE_KEY = "orbitron.preferences.v1";
 
-// Load preferences from localStorage or use defaults
+function normalizePreferences(value: unknown): UserPreferences {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return DEFAULT_PREFERENCES;
+  }
+  const saved = value as Partial<UserPreferences>;
+  return {
+    ...DEFAULT_PREFERENCES,
+    ...saved,
+    theme:
+      saved.theme === "light" || saved.theme === "dark" || saved.theme === "system"
+        ? saved.theme
+        : "system",
+    compactMode:
+      typeof saved.compactMode === "boolean"
+        ? saved.compactMode
+        : DEFAULT_PREFERENCES.compactMode,
+    defaultModel:
+      typeof saved.defaultModel === "string" || saved.defaultModel === null
+        ? saved.defaultModel
+        : DEFAULT_PREFERENCES.defaultModel,
+    emailNotifications:
+      typeof saved.emailNotifications === "boolean"
+        ? saved.emailNotifications
+        : DEFAULT_PREFERENCES.emailNotifications,
+    usageAlertThresholdCents:
+      typeof saved.usageAlertThresholdCents === "number" &&
+      Number.isFinite(saved.usageAlertThresholdCents)
+        ? saved.usageAlertThresholdCents
+        : DEFAULT_PREFERENCES.usageAlertThresholdCents,
+  };
+}
+
+// Load preferences from localStorage or use defaults.
 function loadLocalPreferences(): UserPreferences {
   try {
     const saved = localStorage.getItem(PREFS_STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      return { ...DEFAULT_PREFERENCES, ...parsed };
-    }
+    if (saved) return normalizePreferences(JSON.parse(saved));
   } catch {
     /* ignore */
   }
@@ -82,8 +111,9 @@ export default function Settings() {
     try {
       const res = await authFetch("/api/auth/preferences");
       if (!res.ok) throw new Error(`Failed (${res.status})`);
-      const prefs = await res.json() as UserPreferences;
+      const prefs = normalizePreferences(await res.json());
       setPreferences(prefs);
+      saveLocalPreferences(prefs);
       setPreferencesError(null);
     } catch (err) {
       setPreferencesError(err instanceof Error ? err.message : "Failed to load preferences");
@@ -118,7 +148,7 @@ export default function Settings() {
         body: JSON.stringify({ [key]: value }),
       });
       if (!res.ok) throw new Error(`Failed (${res.status})`);
-      const updated = await res.json() as UserPreferences;
+      const updated = normalizePreferences(await res.json());
       setPreferences(updated);
       saveLocalPreferences(updated);
     } catch (err) {
@@ -134,23 +164,31 @@ export default function Settings() {
   // Apply theme to document
   useEffect(() => {
     const root = document.documentElement;
-    let dark: boolean;
-    if (preferences.theme === "dark") {
-      root.classList.add("dark");
-      dark = true;
-    } else if (preferences.theme === "light") {
-      root.classList.remove("dark");
-      dark = false;
-    } else {
-      // System preference
-      dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (dark) {
-        root.classList.add("dark");
-      } else {
-        root.classList.remove("dark");
-      }
-    }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101512" : "#f4f3ed");
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const theme =
+      preferences.theme === "light" || preferences.theme === "dark"
+        ? preferences.theme
+        : "system";
+    const applyTheme = (systemDark = media.matches) => {
+      const dark = theme === "dark" || (theme === "system" && systemDark);
+      root.classList.toggle("dark", dark);
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", dark ? "#101512" : "#f4f3ed");
+    };
+
+    applyTheme();
+    if (theme !== "system") return;
+
+    root.dataset.themeManagedBySettings = "true";
+    const handleSystemThemeChange = (event: MediaQueryListEvent) => {
+      applyTheme(event.matches);
+    };
+    media.addEventListener("change", handleSystemThemeChange);
+    return () => {
+      media.removeEventListener("change", handleSystemThemeChange);
+      delete root.dataset.themeManagedBySettings;
+    };
   }, [preferences.theme]);
 
   // Apply compact mode to document

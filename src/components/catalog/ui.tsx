@@ -67,8 +67,8 @@ export function Badge({
 }) {
   const tones = {
     default: "border-border bg-muted/50 text-muted-foreground",
-    open: "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300",
-    closed: "border-sky-400/20 bg-sky-400/[0.06] text-sky-300",
+    open: "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-800 dark:text-emerald-300",
+    closed: "border-sky-400/20 bg-sky-400/[0.06] text-sky-800 dark:text-sky-300",
     accent: "border-primary/30 bg-primary/[0.08] text-primary",
   } as const;
   return (
