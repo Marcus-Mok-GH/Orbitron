@@ -148,7 +148,7 @@ export default function Models() {
               "rounded-full border px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors",
               openOnly
                 ? "border-emerald-400/30 bg-emerald-400/[0.1] text-emerald-300"
-                : "border-white/10 bg-white/[0.03] text-muted-foreground hover:text-foreground"
+                : "border-border bg-card/40 text-muted-foreground hover:bg-accent hover:text-foreground"
             )}
           >
             Open weights only

@@ -38,7 +38,7 @@ function formatBenchmark(id: BenchmarkId, value: number): string {
 function SectionRow({ label, span }: { label: string; span: number }) {
   return (
     <tr>
-      <td colSpan={span} className="border-b border-white/[0.06] bg-white/[0.015] px-5 py-2.5">
+      <td colSpan={span} className="border-b border-border/70 bg-muted/30 px-5 py-2.5">
         <span className="eyebrow">{label}</span>
       </td>
     </tr>
@@ -138,7 +138,7 @@ export default function Compare() {
         <div className="panel mt-8 overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-white/[0.08]">
+              <tr className="border-b border-border/80">
                 <th className="w-48 px-5 py-5 text-left align-bottom">
                   <span className="eyebrow">Comparison</span>
                 </th>
@@ -161,7 +161,7 @@ export default function Compare() {
             <tbody>
               <SectionRow label="Overview" span={columns.length + 1} />
               {specRows.map((row) => (
-                <tr key={row.label} className="border-b border-white/[0.05]">
+                <tr key={row.label} className="border-b border-border/60">
                   <td className="px-5 py-3 text-muted-foreground">{row.label}</td>
                   {columns.map((model) => (
                     <td key={model.slug} className="px-5 py-3 font-mono text-xs tabular-nums">
@@ -173,7 +173,7 @@ export default function Compare() {
 
               <SectionRow label="Capabilities" span={columns.length + 1} />
               {CAPABILITY_ORDER.map((capability) => (
-                <tr key={capability} className="border-b border-white/[0.05]">
+                <tr key={capability} className="border-b border-border/60">
                   <td className="px-5 py-3 text-muted-foreground">{CAPABILITY_LABELS[capability]}</td>
                   {columns.map((model) => {
                     const has = model.capabilities.includes(capability);
@@ -199,7 +199,7 @@ export default function Compare() {
                       .filter((value): value is number => value !== undefined);
                     const best = values.length > 0 ? Math.max(...values) : undefined;
                     return (
-                      <tr key={id} className="border-b border-white/[0.05]">
+                      <tr key={id} className="border-b border-border/60">
                         <td className="px-5 py-3 text-muted-foreground" title={BENCHMARKS[id].description}>
                           {BENCHMARKS[id].label}
                         </td>

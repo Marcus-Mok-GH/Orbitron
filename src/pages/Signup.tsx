@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth, authClient } from "../lib/auth";
+import { BrandLockup } from "../components/Brand";
 
 /**
  * Email + password sign-up backed by Neon Auth (Managed Better Auth).
@@ -47,9 +48,7 @@ export default function Signup() {
     <div className="min-h-dvh flex items-center justify-center bg-background p-4 py-10 animate-fade-in">
       <div className="w-full max-w-sm">
         <Link to="/" className="inline-flex justify-center mb-8 w-full">
-          <div className="w-8 h-8 bg-foreground rounded-sm grid place-items-center">
-            <div className="w-3 h-3 bg-background rounded-sm" />
-          </div>
+          <BrandLockup markClassName="size-8" textClassName="text-2xl" />
         </Link>
 
         <h1 className="text-2xl font-bold tracking-tight mb-2 text-center">Create your account</h1>

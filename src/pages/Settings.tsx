@@ -134,19 +134,23 @@ export default function Settings() {
   // Apply theme to document
   useEffect(() => {
     const root = document.documentElement;
+    let dark: boolean;
     if (preferences.theme === "dark") {
       root.classList.add("dark");
+      dark = true;
     } else if (preferences.theme === "light") {
       root.classList.remove("dark");
+      dark = false;
     } else {
       // System preference
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      if (prefersDark) {
+      dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (dark) {
         root.classList.add("dark");
       } else {
         root.classList.remove("dark");
       }
     }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#101512" : "#f4f3ed");
   }, [preferences.theme]);
 
   // Apply compact mode to document
@@ -257,7 +261,7 @@ export default function Settings() {
               <CustomProviders />
               <p className="text-sm text-muted-foreground mb-6">
                 Provide your own provider API keys. We'll route requests to these providers using your keys instead of billing you per token. 
-                Custom providers above are billed directly by the provider and do not use Orbitron credits.
+                Custom providers above are billed directly by the provider and do not use Span credits.
               </p>
               
               <div className="space-y-4">

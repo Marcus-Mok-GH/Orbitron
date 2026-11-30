@@ -73,7 +73,7 @@ export default function Landing() {
 
 const client = new OpenAI({
   baseURL: "${baseUrl}/api",
-  apiKey: "YOUR_ORBITRON_API_KEY",
+  apiKey: "YOUR_SPAN_API_KEY",
 });
 
 const response = await client.chat.completions.create({
@@ -87,7 +87,7 @@ const response = await client.chat.completions.create({
     <div className="flex flex-col animate-fade-in">
       <section className="pt-12 sm:pt-32 pb-12 sm:pb-24 px-4 relative overflow-hidden">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] opacity-20 pointer-events-none">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-blue-500/30 blur-[100px] rounded-full" />
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/30 to-primary/10 blur-[100px] rounded-full" />
         </div>
         
         <div className="container mx-auto text-center max-w-4xl relative z-10">
@@ -102,7 +102,7 @@ const response = await client.chat.completions.create({
           </h1>
           
           <p className="text-base sm:text-xl text-muted-foreground mb-8 sm:mb-12 max-w-2xl mx-auto font-mono text-sm md:text-base leading-relaxed">
-            Orbitron is the neutral infrastructure for AI. Access every frontier model from OpenAI, Anthropic, and Google through a single API key. Transparent per-token pricing. Zero markup.
+            Span is the neutral infrastructure for AI. Access every frontier model from OpenAI, Anthropic, and Google through a single API key. Transparent per-token pricing. Zero markup.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
@@ -127,7 +127,7 @@ const response = await client.chat.completions.create({
             <div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4">Standardized across providers.</h2>
               <p className="text-muted-foreground mb-4 sm:mb-6 font-mono text-sm">
-                No more learning new SDKs. Orbitron perfectly emulates the OpenAI API format. Just change your base URL and pass the model name.
+                No more learning new SDKs. Span perfectly emulates the OpenAI API format. Just change your base URL and pass the model name.
               </p>
               <ul className="space-y-4 mb-8 font-mono text-sm">
                 <li className="flex items-start gap-2 sm:gap-3">
@@ -160,12 +160,12 @@ const response = await client.chat.completions.create({
               <div className="p-3 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed">
                 <pre>
                   <code className="text-muted-foreground">
-<span className="text-blue-400">import</span> OpenAI <span className="text-blue-400">from</span> <span className="text-green-400">"openai"</span>;{`\n\n`}
-<span className="text-blue-400">const</span> client = <span className="text-blue-400">new</span> OpenAI({`{`}{`\n`}
+<span className="text-primary">import</span> OpenAI <span className="text-primary">from</span> <span className="text-green-400">"openai"</span>;{`\n\n`}
+<span className="text-primary">const</span> client = <span className="text-primary">new</span> OpenAI({`{`}{`\n`}
 {'  '}baseURL: <span className="text-green-400">"{baseUrl}/api"</span>,{`\n`}
-{'  '}apiKey: <span className="text-green-400">"YOUR_ORBITRON_API_KEY"</span>,{`\n`}
+{'  '}apiKey: <span className="text-green-400">"YOUR_SPAN_API_KEY"</span>,{`\n`}
 {`}`});{`\n\n`}
-<span className="text-blue-400">const</span> response = <span className="text-blue-400">await</span> client.chat.completions.create({`{`}{`\n`}
+<span className="text-primary">const</span> response = <span className="text-primary">await</span> client.chat.completions.create({`{`}{`\n`}
 {'  '}model: <span className="text-green-400">"openai/gpt-5.4-nano"</span>, <span className="text-muted-foreground/50">// Or any model in the index</span>{`\n`}
 {'  '}messages: [{`\n`}
 {'    '}{`{`} role: <span className="text-green-400">"user"</span>, content: <span className="text-green-400">"Explain quantum gravity"</span> {`}`}{`\n`}

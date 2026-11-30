@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { Markdown } from "../components/Markdown";
 import { questModels as models } from "../data/models";
 import { ProviderIcon } from "../components/ProviderIcon";
+import { BrandLockup } from "../components/Brand";
 
 interface SharedMessage {
   id?: string;
@@ -63,14 +64,11 @@ export default function SharedChatPage() {
   }, [slug]);
 
   return (
-    <div className="min-h-dvh bg-background text-foreground dark">
+    <div className="min-h-dvh bg-background text-foreground">
       <header className="border-b border-border bg-background sticky top-0 z-10 safe-top">
         <div className="max-w-3xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-6 h-6 bg-foreground rounded-sm grid place-items-center">
-              <div className="w-2.5 h-2.5 bg-background rounded-sm" />
-            </div>
-            <span className="font-bold text-sm">Orbitron</span>
+          <Link to="/" className="flex items-center shrink-0">
+            <BrandLockup markClassName="size-6" textClassName="text-sm" />
           </Link>
           <div className="text-xs font-mono text-muted-foreground truncate min-w-0">
             {data ? `Shared chat · ${data.title}` : "Shared chat"}
@@ -79,7 +77,7 @@ export default function SharedChatPage() {
             to="/chat"
             className="shrink-0 text-xs font-mono px-3 py-2 rounded-md border border-border hover:bg-muted transition-colors whitespace-nowrap"
           >
-            Try Orbitron
+            Try Span
           </Link>
         </div>
       </header>

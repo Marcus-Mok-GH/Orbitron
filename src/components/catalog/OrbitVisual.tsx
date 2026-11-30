@@ -1,4 +1,5 @@
 import { PROVIDERS } from "../../data/modelIndex";
+import { BrandMark } from "../Brand";
 
 /**
  * Decorative orbital system — providers mapped onto three counter-rotating
@@ -18,7 +19,7 @@ export function OrbitVisual() {
         <div
           key={`guide-${ring.radius}`}
           className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border ${
-            ring.solid ? "border-white/[0.07]" : "border-dashed border-white/[0.08]"
+            ring.solid ? "border-border/70" : "border-dashed border-border/60"
           }`}
           style={{ width: `${ring.radius * 2}%`, height: `${ring.radius * 2}%` }}
         />
@@ -71,7 +72,7 @@ export function OrbitVisual() {
         <div className="relative flex size-24 items-center justify-center">
           <div className="absolute inset-0 rounded-full bg-primary/20 blur-2xl" />
           <div className="absolute inset-0 rounded-full border border-primary/30" />
-          <img src="/orbit.svg" alt="" className="relative size-12 rounded-xl" />
+          <BrandMark className="relative size-12 text-primary" />
         </div>
       </div>
 

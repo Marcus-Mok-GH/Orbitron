@@ -970,7 +970,7 @@ export default function Chat() {
             <div className="font-medium text-sm">{activeModel.name}</div>
             <div className="text-xs text-muted-foreground font-mono mt-0.5">{activeModel.provider}</div>
             {isCustomModel ? (
-              <p className="mt-3 text-xs text-muted-foreground">Billed directly by your provider. Orbitron web search is unavailable for custom models.</p>
+              <p className="mt-3 text-xs text-muted-foreground">Billed directly by your provider. Span web search is unavailable for custom models.</p>
             ) : (
               <div className="grid grid-cols-2 gap-2 mt-3 text-xs font-mono">
                 <div>

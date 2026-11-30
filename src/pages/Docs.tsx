@@ -12,19 +12,19 @@ export default function Docs() {
   }, []);
 
   // Node.js quickstart
-  const quickstartNode = "import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '" + baseUrl + "/api',\n  apiKey: process.env.ORBITRON_API_KEY,\n});\n\nasync function main() {\n  const completion = await client.chat.completions.create({\n    messages: [{ role: 'user', content: 'Hello, world!' }],\n    model: 'claude-sonnet-4.6',\n  });\n  console.log(completion.choices[0].message.content);\n}\n\nmain();";
+  const quickstartNode = "import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '" + baseUrl + "/api',\n  apiKey: process.env.SPAN_API_KEY,\n});\n\nasync function main() {\n  const completion = await client.chat.completions.create({\n    messages: [{ role: 'user', content: 'Hello, world!' }],\n    model: 'claude-sonnet-4.6',\n  });\n  console.log(completion.choices[0].message.content);\n}\n\nmain();";
 
   // Python quickstart
-  const quickstartPython = "import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url='" + baseUrl + "/api',\n    api_key=os.environ.get('ORBITRON_API_KEY'),\n)\n\ncompletion = client.chat.completions.create(\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n    model='claude-sonnet-4.6',\n)\n\nprint(completion.choices[0].message.content)";
+  const quickstartPython = "import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url='" + baseUrl + "/api',\n    api_key=os.environ.get('SPAN_API_KEY'),\n)\n\ncompletion = client.chat.completions.create(\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n    model='claude-sonnet-4.6',\n)\n\nprint(completion.choices[0].message.content)";
 
   // cURL example
-  const curlExample = "curl " + baseUrl + "/api/chat \\\n  -H 'Authorization: Bearer $ORBITRON_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"modelId\": \"claude-sonnet-4.6\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'";
+  const curlExample = "curl " + baseUrl + "/api/chat \\\n  -H 'Authorization: Bearer $SPAN_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"modelId\": \"claude-sonnet-4.6\", \"messages\": [{\"role\": \"user\", \"content\": \"Hello\"}]}'";
 
   // Streaming Node.js
-  const streamingNode = "import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '" + baseUrl + "/api',\n  apiKey: process.env.ORBITRON_API_KEY,\n});\n\nconst stream = await client.chat.completions.create({\n  model: 'openai/gpt-5.4-nano',\n  messages: [{ role: 'user', content: 'Write a haiku about routing.' }],\n  stream: true,\n});\n\nfor await (const chunk of stream) {\n  const delta = chunk.choices[0]?.delta?.content;\n  if (delta) process.stdout.write(delta);\n}";
+  const streamingNode = "import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '" + baseUrl + "/api',\n  apiKey: process.env.SPAN_API_KEY,\n});\n\nconst stream = await client.chat.completions.create({\n  model: 'openai/gpt-5.4-nano',\n  messages: [{ role: 'user', content: 'Write a haiku about routing.' }],\n  stream: true,\n});\n\nfor await (const chunk of stream) {\n  const delta = chunk.choices[0]?.delta?.content;\n  if (delta) process.stdout.write(delta);\n}";
 
   // Streaming Python
-  const streamingPython = "import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url='" + baseUrl + "/api',\n    api_key=os.environ.get('ORBITRON_API_KEY'),\n)\n\nstream = client.chat.completions.create(\n    model='openai/gpt-5.4-nano',\n    messages=[{'role': 'user', 'content': 'Write a haiku about routing.'}],\n    stream=True,\n)\n\nfor chunk in stream:\n    delta = chunk.choices[0].delta.content\n    if delta:\n        print(delta, end='', flush=True)";
+  const streamingPython = "import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url='" + baseUrl + "/api',\n    api_key=os.environ.get('SPAN_API_KEY'),\n)\n\nstream = client.chat.completions.create(\n    model='openai/gpt-5.4-nano',\n    messages=[{'role': 'user', 'content': 'Write a haiku about routing.'}],\n    stream=True,\n)\n\nfor chunk in stream:\n    delta = chunk.choices[0].delta.content\n    if delta:\n        print(delta, end='', flush=True)";
 
   // SSE Response format
   const streamingSSE = "data: {\"delta\": \"Hello\"}\ndata: {\"delta\": \" world\"}\ndata: {\"done\": true, \"latencyMs\": 150, \"totalMs\": 320, \"inputTokens\": 12, \"outputTokens\": 8, \"cost\": 0.00023}";
@@ -132,14 +132,14 @@ export default function Docs() {
         <div className="prose prose-invert max-w-none">
           <h1 id="quickstart" className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">API Documentation</h1>
           <p className="text-muted-foreground font-mono text-sm leading-relaxed mb-8 sm:mb-12">
-            Orbitron provides an OpenAI-compatible API to interact with every frontier model from OpenAI, Anthropic, and Google.
+            Span provides an OpenAI-compatible API to interact with every frontier model from OpenAI, Anthropic, and Google.
           </p>
 
           {/* Authentication Section */}
           <section id="auth" className="mb-16">
             <h2 className="text-xl sm:text-2xl font-bold mb-4">Authentication</h2>
             <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-              Every Orbitron request must include a personal API key in the{' '}
+              Every Span request must include a personal API key in the{' '}
               <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-muted/40 text-foreground mx-1">
                 Authorization
               </code>{' '}
@@ -201,7 +201,7 @@ export default function Docs() {
           <section id="sdks" className="mb-16">
             <h2 className="text-xl sm:text-2xl font-bold mb-4">Official SDKs</h2>
             <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
-              Orbitron is fully compatible with the official OpenAI SDKs. Just change the base URL and use your Orbitron API key.
+              Span is fully compatible with the official OpenAI SDKs. Just change the base URL and use your Span API key.
             </p>
 
             <h3 className="text-lg font-bold mb-3">Node.js / TypeScript</h3>
@@ -330,7 +330,7 @@ export default function Docs() {
             <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
               Drop-in replacement for OpenAI's{' '}
               <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-muted/40 text-foreground">/v1/chat/completions</code>{' '}
-              endpoint. Point any OpenAI SDK at Orbitron to use{' '}
+              endpoint. Point any OpenAI SDK at Span to use{' '}
               <span className="text-foreground">any</span> model in the catalog —
               including Anthropic and Google models — through the standard
               OpenAI request and response shape. Mounted at three paths so the
@@ -345,10 +345,10 @@ export default function Docs() {
             <div className="rounded-lg border border-border overflow-hidden my-6">
               <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-2">
                 <span className="text-xs font-mono px-2 py-1 rounded bg-background text-foreground shadow-sm">Node.js</span>
-                <CopyButton text={`import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '${baseUrl}/api/v1',\n  apiKey: process.env.ORBITRON_API_KEY,\n});\n\nconst completion = await client.chat.completions.create({\n  model: 'claude-sonnet-4.6',\n  messages: [{ role: 'user', content: 'Hello, world!' }],\n});\n\nconsole.log(completion.choices[0].message.content);`} />
+                <CopyButton text={`import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '${baseUrl}/api/v1',\n  apiKey: process.env.SPAN_API_KEY,\n});\n\nconst completion = await client.chat.completions.create({\n  model: 'claude-sonnet-4.6',\n  messages: [{ role: 'user', content: 'Hello, world!' }],\n});\n\nconsole.log(completion.choices[0].message.content);`} />
               </div>
               <pre className="p-3 sm:p-4 text-xs sm:text-sm font-mono text-muted-foreground bg-card overflow-x-auto">
-                <code>{`import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '${baseUrl}/api/v1',\n  apiKey: process.env.ORBITRON_API_KEY,\n});\n\nconst completion = await client.chat.completions.create({\n  model: 'claude-sonnet-4.6',\n  messages: [{ role: 'user', content: 'Hello, world!' }],\n});\n\nconsole.log(completion.choices[0].message.content);`}</code>
+                <code>{`import OpenAI from 'openai';\n\nconst client = new OpenAI({\n  baseURL: '${baseUrl}/api/v1',\n  apiKey: process.env.SPAN_API_KEY,\n});\n\nconst completion = await client.chat.completions.create({\n  model: 'claude-sonnet-4.6',\n  messages: [{ role: 'user', content: 'Hello, world!' }],\n});\n\nconsole.log(completion.choices[0].message.content);`}</code>
               </pre>
             </div>
 
@@ -356,10 +356,10 @@ export default function Docs() {
             <div className="rounded-lg border border-border overflow-hidden my-6">
               <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-2">
                 <span className="text-xs font-mono px-2 py-1 rounded bg-background text-foreground shadow-sm">Python</span>
-                <CopyButton text={`import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url='${baseUrl}/api/v1',\n    api_key=os.environ['ORBITRON_API_KEY'],\n)\n\ncompletion = client.chat.completions.create(\n    model='claude-sonnet-4.6',\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n)\nprint(completion.choices[0].message.content)`} />
+                <CopyButton text={`import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url='${baseUrl}/api/v1',\n    api_key=os.environ['SPAN_API_KEY'],\n)\n\ncompletion = client.chat.completions.create(\n    model='claude-sonnet-4.6',\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n)\nprint(completion.choices[0].message.content)`} />
               </div>
               <pre className="p-3 sm:p-4 text-xs sm:text-sm font-mono text-muted-foreground bg-card overflow-x-auto">
-                <code>{`import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url='${baseUrl}/api/v1',\n    api_key=os.environ['ORBITRON_API_KEY'],\n)\n\ncompletion = client.chat.completions.create(\n    model='claude-sonnet-4.6',\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n)\nprint(completion.choices[0].message.content)`}</code>
+                <code>{`import os\nfrom openai import OpenAI\n\nclient = OpenAI(\n    base_url='${baseUrl}/api/v1',\n    api_key=os.environ['SPAN_API_KEY'],\n)\n\ncompletion = client.chat.completions.create(\n    model='claude-sonnet-4.6',\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n)\nprint(completion.choices[0].message.content)`}</code>
               </pre>
             </div>
 
@@ -367,10 +367,10 @@ export default function Docs() {
             <div className="rounded-lg border border-border overflow-hidden my-6">
               <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-2">
                 <span className="text-xs font-mono px-2 py-1 rounded bg-background text-foreground shadow-sm">cURL</span>
-                <CopyButton text={`curl ${baseUrl}/api/v1/chat/completions \\\n  -H 'Authorization: Bearer $ORBITRON_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    "model": "openai/gpt-5.4-nano",\n    "messages": [{"role": "user", "content": "Hello!"}]\n  }'`} />
+                <CopyButton text={`curl ${baseUrl}/api/v1/chat/completions \\\n  -H 'Authorization: Bearer $SPAN_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    "model": "openai/gpt-5.4-nano",\n    "messages": [{"role": "user", "content": "Hello!"}]\n  }'`} />
               </div>
               <pre className="p-3 sm:p-4 text-xs sm:text-sm font-mono text-muted-foreground bg-card overflow-x-auto">
-                <code>{`curl ${baseUrl}/api/v1/chat/completions \\\n  -H 'Authorization: Bearer $ORBITRON_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    "model": "openai/gpt-5.4-nano",\n    "messages": [{"role": "user", "content": "Hello!"}]\n  }'`}</code>
+                <code>{`curl ${baseUrl}/api/v1/chat/completions \\\n  -H 'Authorization: Bearer $SPAN_API_KEY' \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    "model": "openai/gpt-5.4-nano",\n    "messages": [{"role": "user", "content": "Hello!"}]\n  }'`}</code>
               </pre>
             </div>
 
@@ -459,10 +459,10 @@ export default function Docs() {
             <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
               Drop-in replacement for Anthropic's{' '}
               <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-muted/40 text-foreground">/v1/messages</code>{' '}
-              endpoint. Point any Anthropic SDK at Orbitron to use{' '}
+              endpoint. Point any Anthropic SDK at Span to use{' '}
               <span className="text-foreground">any</span> model in the catalog —
               including OpenAI and Google models — through the Anthropic request
-              and response shape. Your Orbitron API key works in the{' '}
+              and response shape. Your Span API key works in the{' '}
               <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-muted/40 text-foreground">x-api-key</code>{' '}
               header (or as a Bearer token).
             </p>
@@ -471,10 +471,10 @@ export default function Docs() {
             <div className="rounded-lg border border-border overflow-hidden my-6">
               <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-2">
                 <span className="text-xs font-mono px-2 py-1 rounded bg-background text-foreground shadow-sm">Node.js</span>
-                <CopyButton text={`import Anthropic from '@anthropic-ai/sdk';\n\nconst client = new Anthropic({\n  baseURL: '${baseUrl}/api',\n  apiKey: process.env.ORBITRON_API_KEY,\n});\n\nconst msg = await client.messages.create({\n  model: 'claude-sonnet-4-6',\n  max_tokens: 1024,\n  messages: [{ role: 'user', content: 'Hello, world!' }],\n});\n\nconsole.log(msg.content[0].text);`} />
+                <CopyButton text={`import Anthropic from '@anthropic-ai/sdk';\n\nconst client = new Anthropic({\n  baseURL: '${baseUrl}/api',\n  apiKey: process.env.SPAN_API_KEY,\n});\n\nconst msg = await client.messages.create({\n  model: 'claude-sonnet-4-6',\n  max_tokens: 1024,\n  messages: [{ role: 'user', content: 'Hello, world!' }],\n});\n\nconsole.log(msg.content[0].text);`} />
               </div>
               <pre className="p-3 sm:p-4 text-xs sm:text-sm font-mono text-muted-foreground bg-card overflow-x-auto">
-                <code>{`import Anthropic from '@anthropic-ai/sdk';\n\nconst client = new Anthropic({\n  baseURL: '${baseUrl}/api',\n  apiKey: process.env.ORBITRON_API_KEY,\n});\n\nconst msg = await client.messages.create({\n  model: 'claude-sonnet-4-6',\n  max_tokens: 1024,\n  messages: [{ role: 'user', content: 'Hello, world!' }],\n});\n\nconsole.log(msg.content[0].text);`}</code>
+                <code>{`import Anthropic from '@anthropic-ai/sdk';\n\nconst client = new Anthropic({\n  baseURL: '${baseUrl}/api',\n  apiKey: process.env.SPAN_API_KEY,\n});\n\nconst msg = await client.messages.create({\n  model: 'claude-sonnet-4-6',\n  max_tokens: 1024,\n  messages: [{ role: 'user', content: 'Hello, world!' }],\n});\n\nconsole.log(msg.content[0].text);`}</code>
               </pre>
             </div>
 
@@ -482,10 +482,10 @@ export default function Docs() {
             <div className="rounded-lg border border-border overflow-hidden my-6">
               <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-2">
                 <span className="text-xs font-mono px-2 py-1 rounded bg-background text-foreground shadow-sm">Python</span>
-                <CopyButton text={`import os\nfrom anthropic import Anthropic\n\nclient = Anthropic(\n    base_url='${baseUrl}/api',\n    api_key=os.environ['ORBITRON_API_KEY'],\n)\n\nmsg = client.messages.create(\n    model='claude-sonnet-4-6',\n    max_tokens=1024,\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n)\nprint(msg.content[0].text)`} />
+                <CopyButton text={`import os\nfrom anthropic import Anthropic\n\nclient = Anthropic(\n    base_url='${baseUrl}/api',\n    api_key=os.environ['SPAN_API_KEY'],\n)\n\nmsg = client.messages.create(\n    model='claude-sonnet-4-6',\n    max_tokens=1024,\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n)\nprint(msg.content[0].text)`} />
               </div>
               <pre className="p-3 sm:p-4 text-xs sm:text-sm font-mono text-muted-foreground bg-card overflow-x-auto">
-                <code>{`import os\nfrom anthropic import Anthropic\n\nclient = Anthropic(\n    base_url='${baseUrl}/api',\n    api_key=os.environ['ORBITRON_API_KEY'],\n)\n\nmsg = client.messages.create(\n    model='claude-sonnet-4-6',\n    max_tokens=1024,\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n)\nprint(msg.content[0].text)`}</code>
+                <code>{`import os\nfrom anthropic import Anthropic\n\nclient = Anthropic(\n    base_url='${baseUrl}/api',\n    api_key=os.environ['SPAN_API_KEY'],\n)\n\nmsg = client.messages.create(\n    model='claude-sonnet-4-6',\n    max_tokens=1024,\n    messages=[{'role': 'user', 'content': 'Hello, world!'}],\n)\nprint(msg.content[0].text)`}</code>
               </pre>
             </div>
 
@@ -493,10 +493,10 @@ export default function Docs() {
             <div className="rounded-lg border border-border overflow-hidden my-6">
               <div className="flex items-center justify-between border-b border-border bg-muted/30 px-4 py-2">
                 <span className="text-xs font-mono px-2 py-1 rounded bg-background text-foreground shadow-sm">cURL</span>
-                <CopyButton text={`curl ${baseUrl}/api/v1/messages \\\n  -H 'x-api-key: $ORBITRON_API_KEY' \\\n  -H 'content-type: application/json' \\\n  -d '{\n    "model": "claude-sonnet-4-6",\n    "max_tokens": 1024,\n    "messages": [{"role": "user", "content": "Hello!"}]\n  }'`} />
+                <CopyButton text={`curl ${baseUrl}/api/v1/messages \\\n  -H 'x-api-key: $SPAN_API_KEY' \\\n  -H 'content-type: application/json' \\\n  -d '{\n    "model": "claude-sonnet-4-6",\n    "max_tokens": 1024,\n    "messages": [{"role": "user", "content": "Hello!"}]\n  }'`} />
               </div>
               <pre className="p-3 sm:p-4 text-xs sm:text-sm font-mono text-muted-foreground bg-card overflow-x-auto">
-                <code>{`curl ${baseUrl}/api/v1/messages \\\n  -H 'x-api-key: $ORBITRON_API_KEY' \\\n  -H 'content-type: application/json' \\\n  -d '{\n    "model": "claude-sonnet-4-6",\n    "max_tokens": 1024,\n    "messages": [{"role": "user", "content": "Hello!"}]\n  }'`}</code>
+                <code>{`curl ${baseUrl}/api/v1/messages \\\n  -H 'x-api-key: $SPAN_API_KEY' \\\n  -H 'content-type: application/json' \\\n  -d '{\n    "model": "claude-sonnet-4-6",\n    "max_tokens": 1024,\n    "messages": [{"role": "user", "content": "Hello!"}]\n  }'`}</code>
               </pre>
             </div>
 
@@ -992,7 +992,7 @@ export default function Docs() {
           <section id="pricing" className="mb-16">
             <h2 className="text-xl sm:text-2xl font-bold mb-4">Pricing</h2>
             <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
-              Orbitron charges based on token usage at the model's listed price per million tokens.
+              Span charges based on token usage at the model's listed price per million tokens.
             </p>
 
             <h3 className="text-lg font-bold mb-3">How Billing Works</h3>

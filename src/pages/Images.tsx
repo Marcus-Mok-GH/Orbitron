@@ -303,7 +303,7 @@ export default function Images() {
     const extension = img.webpUrl ? "webp" : "png";
     link.href = downloadUrl;
     const safeName = img.prompt.slice(0, 40).replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
-    link.download = `switchboard-${safeName || "image"}-${img.id}.${extension}`;
+    link.download = `span-${safeName || "image"}-${img.id}.${extension}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

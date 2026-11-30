@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth, authClient } from "../lib/auth";
+import { BrandLockup } from "../components/Brand";
 
 /**
  * Email + password sign-in backed by Neon Auth (Managed Better Auth).
@@ -42,12 +43,10 @@ export default function Login() {
     <div className="min-h-dvh flex items-center justify-center bg-background p-4 py-10 animate-fade-in">
       <div className="w-full max-w-sm">
         <Link to="/" className="inline-flex justify-center mb-8 w-full">
-          <div className="w-8 h-8 bg-foreground rounded-sm grid place-items-center">
-            <div className="w-3 h-3 bg-background rounded-sm" />
-          </div>
+          <BrandLockup markClassName="size-8" textClassName="text-2xl" />
         </Link>
 
-        <h1 className="text-2xl font-bold tracking-tight mb-2 text-center">Sign in to Orbitron</h1>
+        <h1 className="text-2xl font-bold tracking-tight mb-2 text-center">Sign in to Span</h1>
         <p className="text-muted-foreground text-sm mb-8 font-mono text-center">
           One key for every frontier model.
         </p>

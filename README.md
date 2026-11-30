@@ -1,8 +1,8 @@
-# Orbitron
+# Span
 
-Orbitron is a simple, polished web app for people who want to use top AI models in one place.
+Span is a simple, polished web app for people who want to use top AI models in one place.
 
-Instead of juggling separate tools from different AI companies, Orbitron gives you a single dashboard where you can:
+Instead of juggling separate tools from different AI companies, Span gives you a single dashboard where you can:
 
 - Chat with multiple leading AI models
 - Generate images
@@ -14,7 +14,7 @@ In short: **one account, one experience, many models**.
 
 ---
 
-## Why Orbitron exists
+## Why Span exists
 
 Most people run into the same problems when using AI:
 
@@ -23,15 +23,15 @@ Most people run into the same problems when using AI:
 - It is difficult to compare models
 - Usage tracking is scattered
 
-Orbitron is designed to make this easier. It focuses on clarity and everyday usability over complexity.
+Span is designed to make this easier. It focuses on clarity and everyday usability over complexity.
 
 ---
 
-## What you can do in Orbitron
+## What you can do in Span
 
 ### 1) Chat with different AI models
 
-Orbitron supports popular models from major providers, including OpenAI, Anthropic, and Google.
+Span supports popular models from major providers, including OpenAI, Anthropic, and Google.
 
 You can pick a model based on your goal (speed, quality, or cost), send messages, and get streaming responses in real time.
 
@@ -41,7 +41,7 @@ You can create images from prompts directly in the app. Generated images appear 
 
 ### 3) Explore model options
 
-Orbitron includes a models catalog that helps you understand what is available. It is meant to be straightforward, so you can make decisions without digging through multiple vendor docs.
+Span includes a models catalog that helps you understand what is available. It is meant to be straightforward, so you can make decisions without digging through multiple vendor docs.
 
 ### 4) Monitor usage and costs
 
@@ -49,13 +49,13 @@ There are built-in pages for usage and credits so you can keep an eye on request
 
 ### 5) Manage keys and account settings
 
-Orbitron includes account pages for login/session management and API key management.
+Span includes account pages for login/session management and API key management.
 
 ---
 
-## Who Orbitron is for
+## Who Span is for
 
-Orbitron is useful for:
+Span is useful for:
 
 - Individuals who want one place to use multiple AI models
 - Teams prototyping quickly
@@ -66,7 +66,7 @@ Orbitron is useful for:
 
 ## Product experience
 
-Orbitron has two main areas:
+Span has two main areas:
 
 - **Public pages** for exploring the product (home, models, pricing, docs, status)
 - **Dashboard pages** for signed-in users (chat, usage, credits, keys, settings)
@@ -75,7 +75,7 @@ The interface is designed to feel focused and fast on both desktop and mobile.
 
 ---
 
-## Core ideas behind Orbitron
+## Core ideas behind Span
 
 - **Simple over complicated**: common tasks should be obvious
 - **Transparent over confusing**: usage and cost should be understandable
@@ -98,7 +98,7 @@ You do not need deep infrastructure knowledge to understand the product goals: t
 
 ## Current status
 
-Orbitron already includes working chat, image generation, model browsing, status checks, usage tracking, and account/key management.
+Span already includes working chat, image generation, model browsing, status checks, usage tracking, and account/key management.
 
 Some advanced billing and benchmarking areas are intentionally lightweight for now and presented clearly in the UI rather than hidden behind fake data.
 
@@ -133,7 +133,7 @@ or omit a trailing `/v1`. Model fetching follows Anthropic pagination, up to
 
 Saved models appear in the chat model picker, grouped by the provider name.
 Chat requests use the saved provider's selected API format and API key. These requests are billed by the provider and do not consume
-Orbitron credits. Orbitron web search is unavailable for custom models.
+Span credits. Span web search is unavailable for custom models.
 The existing catalog and its credit accounting are unchanged.
 
 Provider settings are scoped to the signed-in account. Keys are encrypted
@@ -156,4 +156,4 @@ Run `npm run check:custom-providers` for the isolated provider integration check
 
 ## Final note
 
-Orbitron is built to reduce the friction of using modern AI tools. If your goal is to move faster with less setup and fewer moving parts, this project is designed for you.
+Span is built to reduce the friction of using modern AI tools. If your goal is to move faster with less setup and fewer moving parts, this project is designed for you.

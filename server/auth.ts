@@ -223,7 +223,7 @@ export async function requireApiKey(
   if (!token.startsWith(KEY_PREFIX)) {
     return res.status(401).json({
       error: {
-        message: `Invalid API key format. Orbitron keys start with '${KEY_PREFIX}'.`,
+        message: `Invalid API key format. Span keys start with '${KEY_PREFIX}'.`,
         type: "invalid_api_key",
       },
     });
@@ -279,7 +279,7 @@ export async function requireApiKeyAnthropic(
       type: "error",
       error: {
         type: "authentication_error",
-        message: `Invalid API key format. Orbitron keys start with '${KEY_PREFIX}'.`,
+        message: `Invalid API key format. Span keys start with '${KEY_PREFIX}'.`,
       },
     });
   }

@@ -6,48 +6,48 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --background: 40 18% 96%;
+    --foreground: 156 10% 10%;
+    --card: 40 20% 99%;
+    --card-foreground: 156 10% 10%;
+    --popover: 40 20% 99%;
+    --popover-foreground: 156 10% 10%;
+    --primary: 154 38% 33%;
+    --primary-foreground: 40 18% 96%;
+    --secondary: 150 12% 92%;
+    --secondary-foreground: 156 10% 10%;
+    --muted: 150 11% 91%;
+    --muted-foreground: 155 8% 41%;
+    --accent: 150 16% 89%;
+    --accent-foreground: 156 10% 10%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --radius: 0.3rem;
+    --border: 155 10% 83%;
+    --input: 155 10% 80%;
+    --ring: 154 42% 36%;
+    --radius: 0.55rem;
   }
 
   .dark {
-    --background: 240 10% 4.5%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 6%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 6%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 240 3.7% 12%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 12%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 12%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 160 13% 7%;
+    --foreground: 43 25% 93%;
+    --card: 158 11% 10%;
+    --card-foreground: 43 25% 93%;
+    --popover: 158 11% 10%;
+    --popover-foreground: 43 25% 93%;
+    --primary: 153 43% 69%;
+    --primary-foreground: 160 14% 9%;
+    --secondary: 158 8% 15%;
+    --secondary-foreground: 43 24% 93%;
+    --muted: 158 8% 14%;
+    --muted-foreground: 153 8% 63%;
+    --accent: 158 9% 19%;
+    --accent-foreground: 43 24% 93%;
+    --destructive: 0 58% 35%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --border: 154 9% 21%;
+    --input: 154 9% 24%;
+    --ring: 153 43% 69%;
   }
 }
 
@@ -493,23 +493,23 @@ html.compact ::-webkit-scrollbar {
 /* Model catalog (merged from Oribitron) */
 @layer components {
   .panel {
-    @apply rounded-2xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-sm;
+    @apply rounded-2xl border border-border/70 bg-card/80 backdrop-blur-sm;
   }
   .hairline {
-    @apply border-white/[0.07];
+    @apply border-border/70;
   }
   .eyebrow {
     @apply font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground;
   }
   .text-glow {
-    text-shadow: 0 0 32px hsl(38 96% 56% / 0.45);
+    text-shadow: 0 0 32px hsl(var(--primary) / 0.35);
   }
 }
 @layer utilities {
   .bg-grid-faint {
     background-image:
-      linear-gradient(to right, hsl(0 0% 100% / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(0 0% 100% / 0.035) 1px, transparent 1px);
+      linear-gradient(to right, hsl(var(--foreground) / 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--foreground) / 0.035) 1px, transparent 1px);
     background-size: 56px 56px;
     -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 75%);
     mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 75%);

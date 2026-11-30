@@ -160,7 +160,7 @@ export function CustomProviders() {
               <input required type="url" value={baseUrl} onChange={(e) => { setBaseUrl(e.target.value); invalidateModels(); }} placeholder={apiFormat === "anthropic" ? "https://api.anthropic.com" : "https://api.example.com/v1"} className={inputClass} />
             </label>
           </div>
-          <p className="text-xs text-muted-foreground">{apiFormat === "anthropic" ? "Use the public HTTPS API base URL, with or without /v1. Orbitron uses /v1/models and /v1/messages." : "Use the public HTTPS API base URL, including /v1 if required. Orbitron appends /models or /chat/completions."}</p>
+          <p className="text-xs text-muted-foreground">{apiFormat === "anthropic" ? "Use the public HTTPS API base URL, with or without /v1. Span uses /v1/models and /v1/messages." : "Use the public HTTPS API base URL, including /v1 if required. Span appends /models or /chat/completions."}</p>
           <label className="block space-y-1.5 text-sm font-medium">
             <span>API key{editingId ? " (leave blank to keep saved key)" : ""}</span>
             <input required={!editingId} type="password" autoComplete="new-password" maxLength={8192} value={apiKey} onChange={(e) => { setApiKey(e.target.value); invalidateModels(); }} placeholder={editingId ? "Saved key is hidden" : "Enter provider API key"} className={inputClass} />
