@@ -22,7 +22,7 @@ import {
   PlusCircle,
 } from "lucide-react";
 import { questModels as catalogModels } from "../data/models";
-import { CHAT_SETTINGS_KEY, SYSTEM_INSTRUCTIONS_LIMIT, defaultChatSettings, parseChatSettings, chatSettingsLimits, chatRequestSettings } from "./spanChatSettings";
+import { CHAT_SETTINGS_KEY, SYSTEM_INSTRUCTIONS_LIMIT, defaultChatSettings, parseChatSettings, chatSettingsLimits, chatRequestSettings, isBuiltinReasoningModel } from "./spanChatSettings";
 import { Markdown } from "../components/Markdown";
 import { ProviderIcon } from "../components/ProviderIcon";
 
@@ -1208,9 +1208,8 @@ export default function Chat() {
                       : models.find((m) => m.id === msg.modelId)?.name ?? "Assistant"}
                   </div>
                   {(() => {
-            const isReasoningModel = 
-              activeModel.id.startsWith("gpt-5") || 
-              activeModel.id.startsWith("o");
+            const messageModelId = msg.modelId ?? activeModel.id;
+            const isReasoningModel = isBuiltinReasoningModel(messageModelId, !!parseCustomModelId(messageModelId));
             const hasBlocksContent = msg.blocks?.some((b): b is TextBlock => b.type === "text" && Boolean(b.text)) ?? false;
             const hasContent = Boolean(msg.content) || hasBlocksContent;
             const showThinking = isStreamingThis && isReasoningModel && !hasContent;

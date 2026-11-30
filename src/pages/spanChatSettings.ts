@@ -47,21 +47,29 @@ export interface ChatSettingsLimits {
   custom: boolean;
 }
 
+function modelName(modelId: string): string {
+  return modelId.slice(modelId.lastIndexOf("/") + 1);
+}
+
+export function isBuiltinReasoningModel(modelId: string, custom: boolean): boolean {
+  return !custom && /^(gpt-5|o[134])/.test(modelName(modelId));
+}
+
 export function chatSettingsLimits(modelId: string, custom: boolean, apiFormat?: "openai" | "anthropic", contextWindow = 0): ChatSettingsLimits {
+  const name = custom ? modelId : modelName(modelId);
   const knownOutputLimits = new Map([
     ["claude-3-haiku-20240307", 4096],
     ["claude-3-opus-20240229", 4096],
     ["claude-3-sonnet-20240229", 4096],
     ["gpt-3.5-turbo", 4096],
   ]);
-  // Match the built-in runner: namespaced OpenAI IDs use fixed sampling, and the catalog route does not forward reasoningLevel.
-  const reasoningRunner = modelId.startsWith("gpt-5") || modelId.startsWith("o");
+  const reasoningSupported = isBuiltinReasoningModel(modelId, custom);
   return {
     custom,
-    temperatureMax: apiFormat === "anthropic" || modelId.startsWith("claude") ? 1 : 2,
-    temperatureSupported: custom || !reasoningRunner,
-    reasoningSupported: !custom && /^(gpt-5|o[134])/.test(modelId),
-    maxOutputTokens: Math.min(8192, knownOutputLimits.get(modelId) ?? 8192, contextWindow > 0 ? contextWindow : 8192),
+    temperatureMax: apiFormat === "anthropic" || name.startsWith("claude") ? 1 : 2,
+    temperatureSupported: !reasoningSupported,
+    reasoningSupported,
+    maxOutputTokens: Math.min(8192, knownOutputLimits.get(name) ?? 8192, contextWindow > 0 ? contextWindow : 8192),
   };
 }
 
