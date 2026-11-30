@@ -19,6 +19,7 @@ import {
 } from "./credits";
 import { query, pool } from "./db";
 import { randomBytes } from "node:crypto";
+import { IMAGE_MODELS, validateImageRequest, pollinationsImageBody } from "../src/lib/imageSettings";
 
 const openai = new OpenAI({
   apiKey:
@@ -89,41 +90,6 @@ async function pingProvider(
 
 let statusCache: { data: unknown; expires: number } | null = null;
 const STATUS_TTL_MS = 30_000;
-
-interface ImageBody {
-  prompt: string;
-  size?: "1024x1024" | "1024x1536" | "1536x1024" | "auto";
-  n?: number;
-  model?: string;
-}
-
-const IMAGE_MODEL_IDS = ["flux-schnell", "flux-pro", "z-image-turbo"] as const;
-type ImageModelId = (typeof IMAGE_MODEL_IDS)[number];
-
-/**
- * Per-image USD list price for each supported image model.
- *
- * These prices MUST be non-zero — a $0 entry would let a depleted user
- * generate images for free because the credit reservation would compute to
- * zero and the post-hoc audit row would never debit anything.
- *
- * - flux-schnell: ~$0.01 / image (approx. Pollen price).
- * - flux-pro: ~$0.03 / image (approx. Pollen price).
- * - z-image-turbo: ~$0.01 / image (approx. Pollen price).
- */
-const IMAGE_PRICE_USD: Record<ImageModelId, number> = {
-  "flux-schnell": 0.01,
-  "flux-pro": 0.03,
-  "z-image-turbo": 0.01,
-};
-
-const IMAGE_PROMPT_MAX_LEN = 4000;
-
-const IMAGE_GEN_MODEL: Record<ImageModelId, string> = {
-  "flux-schnell": "black-forest-labs/flux.1-schnell",
-  "flux-pro": "black-forest-labs/flux.1.1-pro",
-  "z-image-turbo": "tongyi-mai/z-image-turbo",
-};
 
 // In-memory sliding-window rate limiter for the account deletion endpoint.
 // Keyed by userId. We allow up to ACCOUNT_DELETE_MAX attempts per window;
@@ -319,38 +285,18 @@ export function registerApiRoutes(app: Express): void {
   // Body: { prompt: string, size?: "1024x1024"|"1024x1536"|"1536x1024"|"auto", n?: number }
   // Returns: { data: [{ b64_json, revised_prompt }], model, latencyMs }
   app.post("/api/images", requireApiKey, async (req: Request, res: Response) => {
-    const {
-      prompt,
-      size = "1024x1024",
-      n = 1,
-      model = "flux-schnell",
-    } = (req.body || {}) as ImageBody;
-
-    if (!prompt || typeof prompt !== "string") {
-      return res.status(400).json({ error: { message: "prompt is required" } });
+    let input: ReturnType<typeof validateImageRequest>;
+    try {
+      input = validateImageRequest(req.body);
+    } catch (err) {
+      return res.status(400).json({ error: { message: err instanceof Error ? err.message : "Invalid image request" } });
     }
-    if (prompt.length > IMAGE_PROMPT_MAX_LEN) {
-      return res.status(400).json({
-        error: { message: `Prompt too long (max ${IMAGE_PROMPT_MAX_LEN} chars).` },
-      });
-    }
-    const requestedN = Number(n);
-    if (!Number.isInteger(requestedN) || requestedN < 1 || requestedN > 4) {
-      return res
-        .status(400)
-        .json({ error: { message: "n must be an integer between 1 and 4" } });
-    }
-    if (!IMAGE_MODEL_IDS.includes(model as ImageModelId)) {
-      return res.status(400).json({
-        error: { message: `Unsupported image model: ${model}` },
-      });
-    }
+    const { n: requestedN, model: modelId } = input;
 
     const startTime = Date.now();
     const userId = req.auth!.user.id;
     const apiKeyId = req.auth!.apiKeyId ?? null;
-    const modelId = model as ImageModelId;
-    const perImageUsd = IMAGE_PRICE_USD[modelId];
+    const perImageUsd = IMAGE_MODELS.find(m => m.id === modelId)!.priceUsd;
     // Reserve worst-case cost (n × per-image price) up front. If this fails
     // we never call the provider — that's the only thing standing between a
     // depleted user and unlimited image generation.
@@ -373,7 +319,6 @@ export function registerApiRoutes(app: Express): void {
     try {
       // Unified generation API (gen.pollinations.ai/v1/images/generations).
       // One image per call; fan out for n>1.
-      const genModel = IMAGE_GEN_MODEL[modelId];
       const calls = Array.from({ length: requestedN }, () =>
         fetch("https://gen.pollinations.ai/v1/images/generations", {
           method: "POST",
@@ -383,7 +328,7 @@ export function registerApiRoutes(app: Express): void {
             }`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ model: genModel, prompt, n: 1 }),
+          body: JSON.stringify(pollinationsImageBody(input)),
         }).then(async (r) => {
           if (!r.ok) {
             const detail = await r.text().catch(() => "");
@@ -403,7 +348,7 @@ export function registerApiRoutes(app: Express): void {
       imagesReturned = data.filter((d) => d.b64_json).length;
       success = imagesReturned > 0;
       const totalMs = Date.now() - startTime;
-      res.json({ model: modelId, latencyMs: totalMs, data });
+      res.json({ model: modelId, latencyMs: totalMs, data, parameters: { model: modelId, size: input.size, n: requestedN, ...(input.seed !== undefined ? { seed: input.seed } : {}) } });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Image generation failed";
       console.error("Image generation error:", err);

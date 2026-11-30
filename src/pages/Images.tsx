@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Image as ImageIcon, Loader2, Download, Sparkles, Trash2, AlertCircle } from "lucide-react";
 import { authFetch } from "../lib/auth";
 import { getDashboardKey, resetDashboardKey } from "../lib/dashboardKey";
+import { DEFAULT_IMAGE_SETTINGS, IMAGE_MODELS, IMAGE_PROMPT_MAX_LEN, IMAGE_SETTINGS_KEY, LEGACY_MODEL_KEY, SIZES, imageBatchCostCents, loadImageSettings, validateImageRequest, type ImageModelId, type ImageSettings, type Size } from "../lib/imageSettings";
+import { isDownloadQuality, normalizeImageHistory, settingsForImage, type GeneratedImage } from "../lib/imageHistory";
 
 // Lazy-initialized browser support check (SSR-safe)
 function getBrowserSupportsWebP(): boolean {
@@ -67,64 +69,8 @@ function getDisplayUrl(img: GeneratedImage): string {
 // WebP provides excellent compression for mobile. For AVIF support,
 // a library like squoosh or server-side conversion would be needed.
 
-type Size = "1024x1024" | "1024x1536" | "1536x1024" | "auto";
-type ImageModelId = "flux-schnell" | "flux-pro" | "z-image-turbo";
-
-interface ImageModelInfo {
-  id: ImageModelId;
-  label: string;
-  provider: string;
-  supportsSize: boolean;
-  blurb: string;
-}
-
-const IMAGE_MODELS: ImageModelInfo[] = [
-  {
-    id: "flux-schnell",
-    label: "Flux Schnell",
-    provider: "Pollinations",
-    supportsSize: true,
-    blurb: "~$0.01/image · fast budget pick",
-  },
-  {
-    id: "flux-pro",
-    label: "Flux 1.1 Pro",
-    provider: "Pollinations",
-    supportsSize: true,
-    blurb: "~$0.03/image · premium quality",
-  },
-  {
-    id: "z-image-turbo",
-    label: "Z-Image Turbo",
-    provider: "Pollinations",
-    supportsSize: true,
-    blurb: "~$0.01/image · turbo alternative",
-  },
-];
-
-interface GeneratedImage {
-  id: string;
-  prompt: string;
-  size: Size;
-  model: ImageModelId;
-  dataUrl: string;
-  webpUrl: string | null;
-  format: "webp" | "png";
-  quality: QualityPreset;
-  revisedPrompt: string | null;
-  latencyMs: number;
-  createdAt: number;
-}
-
 const STORAGE_KEY = "switchboard.images.v1";
-const MODEL_KEY = "switchboard.imageModel.v1";
 const QUALITY_KEY = "switchboard.imageQuality.v1";
-const SIZES: { value: Size; label: string }[] = [
-  { value: "1024x1024", label: "Square · 1024" },
-  { value: "1024x1536", label: "Portrait · 1024×1536" },
-  { value: "1536x1024", label: "Landscape · 1536×1024" },
-  { value: "auto", label: "Auto" },
-];
 
 const PROMPT_SUGGESTIONS = [
   "A retro CRT monitor displaying glowing green terminal text in a dark room",
@@ -135,23 +81,18 @@ const PROMPT_SUGGESTIONS = [
 
 export default function Images() {
   const [prompt, setPrompt] = useState("");
-  const [size, setSize] = useState<Size>("1024x1024");
-  const [count, setCount] = useState(1);
-  const [model, setModel] = useState<ImageModelId>(() => {
-    try {
-      const saved = localStorage.getItem(MODEL_KEY);
-      if (saved && IMAGE_MODELS.some((m) => m.id === saved)) {
-        return saved as ImageModelId;
-      }
-    } catch {
-      /* ignore */
-    }
-    return "flux-schnell";
+  const [settings, setSettings] = useState<ImageSettings>(() => {
+    try { return loadImageSettings(localStorage); } catch { return { ...DEFAULT_IMAGE_SETTINGS }; }
   });
+  const { model, size, n: count } = settings;
+  const [seedText, setSeedText] = useState(() => settings.seed?.toString() ?? "");
+  const setModel = (model: ImageModelId) => setSettings(prev => ({ ...prev, model }));
+  const setSize = (size: Size) => setSettings(prev => ({ ...prev, size }));
+  const setCount = (n: number) => setSettings(prev => ({ ...prev, n }));
   const [quality, setQuality] = useState<QualityPreset>(() => {
     try {
       const saved = localStorage.getItem(QUALITY_KEY);
-      if (saved && saved in QUALITY_PRESETS) {
+      if (isDownloadQuality(saved)) {
         return saved as QualityPreset;
       }
     } catch {
@@ -161,21 +102,21 @@ export default function Images() {
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<GeneratedImage[]>([]);
+  const [history, setHistory] = useState<GeneratedImage[]>(() => {
+    try { return normalizeImageHistory(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")); } catch { return []; }
+  });
   const [lightbox, setLightbox] = useState<GeneratedImage | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const activeModel =
     IMAGE_MODELS.find((m) => m.id === model) ?? IMAGE_MODELS[0];
 
-  // Persist model choice
   useEffect(() => {
     try {
-      localStorage.setItem(MODEL_KEY, model);
-    } catch {
-      /* ignore */
-    }
-  }, [model]);
+      localStorage.setItem(IMAGE_SETTINGS_KEY, JSON.stringify(settings));
+      localStorage.setItem(LEGACY_MODEL_KEY, model);
+    } catch {}
+  }, [settings, model]);
 
   // Persist quality choice
   useEffect(() => {
@@ -185,28 +126,6 @@ export default function Images() {
       /* ignore */
     }
   }, [quality]);
-
-  // Load history from localStorage
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as GeneratedImage[];
-        if (Array.isArray(parsed)) {
-          // Ensure older images without webpUrl/format have defaults
-          const normalized: GeneratedImage[] = parsed.map(img => ({
-            ...img,
-            webpUrl: img.webpUrl ?? null,
-            format: img.format ?? "png" as const,
-            quality: (img as { quality?: QualityPreset }).quality ?? "balanced" as QualityPreset,
-          }));
-          setHistory(normalized);
-        }
-      }
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   // Persist history (capped at 24 most recent to stay under localStorage limits)
   useEffect(() => {
@@ -220,6 +139,16 @@ export default function Images() {
   const generate = async () => {
     const trimmed = prompt.trim();
     if (!trimmed || busy) return;
+
+    let input: ReturnType<typeof validateImageRequest>;
+    try {
+      if (seedText.trim() && !/^-?\d+$/.test(seedText.trim())) throw new Error("Seed must be a whole number or blank for automatic.");
+      input = validateImageRequest({ ...settings, prompt: trimmed, seed: seedText.trim() ? Number(seedText) : undefined });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid settings");
+      return;
+    }
+    const { prompt: _prompt, ...parameters } = input;
 
     setBusy(true);
     setError(null);
@@ -236,12 +165,7 @@ export default function Images() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${apiKey}`,
           },
-          body: JSON.stringify({
-            prompt: trimmed,
-            size: activeModel.supportsSize ? size : undefined,
-            n: count,
-            model,
-          }),
+          body: JSON.stringify(input),
         });
       };
 
@@ -270,8 +194,9 @@ export default function Images() {
           return {
             id: `${Date.now()}-${i}`,
             prompt: trimmed,
-            size,
-            model,
+            size: input.size,
+            model: input.model,
+            parameters,
             dataUrl,
             webpUrl,
             format: webpUrl ? ("webp" as const) : ("png" as const),
@@ -294,6 +219,23 @@ export default function Images() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const reuse = (image: GeneratedImage) => {
+    const next = settingsForImage(image);
+    setSettings(next);
+    setSeedText(next.seed?.toString() ?? "");
+    setPrompt(image.prompt);
+    setError(null);
+    setLightbox(null);
+    textareaRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    textareaRef.current?.focus();
+  };
+
+  const resetSettings = () => {
+    setSettings({ ...DEFAULT_IMAGE_SETTINGS });
+    setSeedText("");
+    setError(null);
   };
 
   const download = (img: GeneratedImage) => {
@@ -359,6 +301,8 @@ export default function Images() {
           {/* Prompt composer */}
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <textarea
+              aria-label="Image prompt"
+              maxLength={IMAGE_PROMPT_MAX_LEN}
               ref={textareaRef}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
@@ -368,66 +312,60 @@ export default function Images() {
               rows={3}
               className="w-full bg-transparent px-4 py-3 text-base sm:text-sm resize-none focus:outline-none placeholder:text-muted-foreground/60 disabled:opacity-50"
             />
-            <div className="border-t border-border px-3 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2 flex-wrap">
-                <select
-                  value={model}
-                  onChange={(e) => setModel(e.target.value as ImageModelId)}
-                  disabled={busy}
-                  title="Image model"
-                  className="min-w-0 max-w-full text-xs sm:text-sm font-mono bg-muted/40 border border-border rounded px-2 py-2 sm:py-1.5 focus:outline-none focus:border-primary/50 disabled:opacity-50"
-                >
-                  {IMAGE_MODELS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.label} · {m.provider}
-                    </option>
-                  ))}
+            <fieldset disabled={busy} className="border-t border-border p-4 space-y-4 disabled:opacity-50">
+              <legend className="sr-only">Generation settings</legend>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm font-medium">Generation settings</h2>
+                <button type="button" onClick={resetSettings} className="text-xs text-muted-foreground hover:text-foreground min-h-11 px-2">Reset defaults</button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label className="text-xs space-y-1 block min-w-0">
+                  <span>Model</span>
+                  <select value={model} onChange={e => setModel(e.target.value as ImageModelId)} className="w-full min-h-11 text-sm bg-muted/40 border border-border rounded px-2">
+                    {IMAGE_MODELS.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
+                  </select>
+                </label>
+                <label className="text-xs space-y-1 block min-w-0">
+                  <span>Image size</span>
+                  <select value={size} aria-describedby="image-size-help" onChange={e => setSize(e.target.value as Size)} className="w-full min-h-11 text-sm bg-muted/40 border border-border rounded px-2">
+                    {SIZES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+                  </select>
+                </label>
+                <label className="text-xs space-y-1 block min-w-0">
+                  <span>Images per batch</span>
+                  <select value={count} onChange={e => setCount(Number(e.target.value))} className="w-full min-h-11 text-sm bg-muted/40 border border-border rounded px-2">
+                    {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} {n === 1 ? "image" : "images"}</option>)}
+                  </select>
+                </label>
+              </div>
+              <p id="image-size-help" className="text-xs text-muted-foreground">Dimensions are requested; actual dimensions may vary by model. Flux Schnell may rescale images.</p>
+              <details>
+                <summary className="text-xs cursor-pointer min-h-11 py-3">Advanced settings</summary>
+                <label className="text-xs space-y-1 block max-w-sm mt-2">
+                  <span>Seed (optional)</span>
+                  <input type="text" inputMode="numeric" value={seedText} placeholder="Automatic" aria-describedby="image-seed-help" onChange={e => {
+                    const text = e.target.value;
+                    setSeedText(text);
+                    const seed = text.trim() && /^-?\d+$/.test(text.trim()) ? Number(text) : undefined;
+                    if (!text.trim() || (seed !== undefined && Number.isInteger(seed) && seed >= -1 && seed <= 2147483647)) setSettings(prev => ({ ...prev, seed }));
+                  }} className="w-full min-h-11 text-sm bg-muted/40 border border-border rounded px-3" />
+                </label>
+                <p id="image-seed-help" className="text-xs text-muted-foreground mt-2">Use -1 to 2,147,483,647. Blank lets the provider choose. A fixed seed is shared across the batch and may repeat images; repeatability depends on the model.</p>
+              </details>
+            </fieldset>
+            <div className="border-t border-border px-4 py-3 space-y-2">
+              <label className="flex flex-wrap items-center gap-3 text-xs">
+                <span>Download compression (WebP)</span>
+                <select value={quality} onChange={e => setQuality(e.target.value as QualityPreset)} disabled={busy} className="min-h-11 text-sm bg-muted/40 border border-border rounded px-2">
+                  {(Object.keys(QUALITY_PRESETS) as QualityPreset[]).map(q => <option key={q} value={q}>{QUALITY_PRESETS[q].label}</option>)}
                 </select>
-                <select
-                  value={activeModel.supportsSize ? size : "auto"}
-                  onChange={(e) => setSize(e.target.value as Size)}
-                  disabled={busy || !activeModel.supportsSize}
-                  title={
-                    activeModel.supportsSize
-                      ? "Image size"
-                      : `${activeModel.label} chooses the size automatically`
-                  }
-                  className="text-xs sm:text-sm font-mono bg-muted/40 border border-border rounded px-2 py-2 sm:py-1.5 focus:outline-none focus:border-primary/50 disabled:opacity-50"
-                >
-                  {activeModel.supportsSize ? (
-                    SIZES.map((s) => (
-                      <option key={s.value} value={s.value}>{s.label}</option>
-                    ))
-                  ) : (
-                    <option value="auto">Size · auto</option>
-                  )}
-                </select>
-                <select
-                  value={count}
-                  onChange={(e) => setCount(Number(e.target.value))}
-                  disabled={busy}
-                  className="text-xs sm:text-sm font-mono bg-muted/40 border border-border rounded px-2 py-2 sm:py-1.5 focus:outline-none focus:border-primary/50 disabled:opacity-50"
-                >
-                  {[1, 2, 3, 4].map((n) => (
-                    <option key={n} value={n}>{n} {n === 1 ? "image" : "images"}</option>
-                  ))}
-                </select>
-                <select
-                  value={quality}
-                  onChange={(e) => setQuality(e.target.value as QualityPreset)}
-                  disabled={busy}
-                  title={`Quality: ${QUALITY_PRESETS[quality].description}`}
-                  className="text-xs sm:text-sm font-mono bg-muted/40 border border-border rounded px-2 py-2 sm:py-1.5 focus:outline-none focus:border-primary/50 disabled:opacity-50"
-                >
-                  {(Object.keys(QUALITY_PRESETS) as QualityPreset[]).map((q) => (
-                    <option key={q} value={q}>
-                      {QUALITY_PRESETS[q].label}
-                    </option>
-                  ))}
-                </select>
-                <span className="text-xs font-mono text-muted-foreground hidden sm:inline">
-                  ⌘↵ to generate
-                </span>
+              </label>
+              <p className="text-xs text-muted-foreground">{QUALITY_PRESETS[quality].description}. Applies to local previews and downloads; generation quality and cost are unaffected.</p>
+            </div>
+            <div className="border-t border-border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-muted-foreground" aria-live="polite">
+                <span className="text-foreground font-medium">Estimated batch cost: ${(imageBatchCostCents(settings) / 100).toFixed(2)}</span>
+                <p>{count} × ${activeModel.priceUsd.toFixed(2)} per image · Span credits</p>
               </div>
               <button
                 onClick={generate}
@@ -533,9 +471,13 @@ export default function Images() {
                       <p className="text-xs leading-relaxed line-clamp-2" title={img.prompt}>
                         {img.prompt}
                       </p>
+                      <p className="text-[11px] text-muted-foreground break-words">
+                        {img.model} · {img.parameters ? `Batch of ${img.parameters.n} · Seed: ${img.parameters.seed ?? "automatic (not returned)"}` : "Legacy image · generation parameters not recorded"}
+                      </p>
+                      <button disabled={busy} onClick={() => reuse(img)} className="text-xs min-h-11 px-2 rounded border border-border hover:bg-muted/40 disabled:opacity-50">Reuse prompt &amp; settings</button>
                       <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-muted-foreground">
-                        <span className="min-w-0 truncate" title={`${img.model} · Quality: ${getQualityLabel(img.quality)} (${Math.round(getQualityValue(img.quality) * 100)}%)`}>
-                          {(IMAGE_MODELS.find((m) => m.id === img.model)?.provider) ?? "?"} · {img.size === "auto" ? "auto" : img.size} · {img.format.toUpperCase()} · {getQualityLabel(img.quality)} · {(img.latencyMs / 1000).toFixed(1)}s
+                        <span className="min-w-0 truncate" title={`${img.model} · Download compression: ${getQualityLabel(img.quality)} (${Math.round(getQualityValue(img.quality) * 100)}%)`}>
+                          {(IMAGE_MODELS.find((m) => m.id === img.model)?.provider) ?? "?"} · {img.size === "auto" ? "auto" : img.size} · {img.format.toUpperCase()} · Download: {getQualityLabel(img.quality)} · {(img.latencyMs / 1000).toFixed(1)}s
                         </span>
                         <div className="flex items-center gap-1">
                           <button
@@ -590,9 +532,10 @@ export default function Images() {
               )}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-border">
                 <span className="text-xs font-mono text-muted-foreground">
-                  {lightbox.size === "auto" ? "auto" : lightbox.size} · {lightbox.format.toUpperCase()} · {(lightbox.latencyMs / 1000).toFixed(1)}s
+                  {lightbox.model} · Seed: {lightbox.parameters?.seed ?? "not recorded"} · {lightbox.size === "auto" ? "auto" : lightbox.size} · {lightbox.format.toUpperCase()} · {(lightbox.latencyMs / 1000).toFixed(1)}s
                 </span>
                 <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <button disabled={busy} onClick={() => reuse(lightbox)} className="flex-1 sm:flex-none text-xs min-h-11 px-3 rounded-md border border-border disabled:opacity-50">Reuse settings</button>
                   <button
                     onClick={() => download(lightbox)}
                     className="flex-1 sm:flex-none justify-center text-xs font-medium px-3 py-2 rounded-md bg-muted hover:bg-muted/80 transition-colors flex items-center gap-1.5"
