@@ -22,6 +22,7 @@ import {
   PlusCircle,
 } from "lucide-react";
 import { questModels as catalogModels } from "../data/models";
+import { CHAT_SETTINGS_KEY, SYSTEM_INSTRUCTIONS_LIMIT, defaultChatSettings, parseChatSettings, chatSettingsLimits, chatRequestSettings } from "./spanChatSettings";
 import { Markdown } from "../components/Markdown";
 import { ProviderIcon } from "../components/ProviderIcon";
 
@@ -78,9 +79,7 @@ interface Conversation {
 }
 
 const STORAGE_KEY = "switchboard.conversations.v1";
-const SETTINGS_KEY = "switchboard.chatSettings.v1";
-
-const DEFAULT_MODEL = "openai/gpt-5.4-nano";
+const SETTINGS_KEY = CHAT_SETTINGS_KEY;
 
 /** Read the displayable text from a message — works for both new (blocks) and
  * legacy (content) messages. */
@@ -104,36 +103,13 @@ function loadConversations(): Conversation[] {
   }
 }
 
-interface ChatSettings {
-  temperature: number;
-  maxTokens: number;
-  modelId: string;
-  webSearch: boolean;
-  reasoningLevel?: "low" | "medium" | "high";
-}
-
-function loadSettings(): ChatSettings {
-  const defaults: ChatSettings = {
-    temperature: 0.7,
-    maxTokens: 4096,
-    modelId: DEFAULT_MODEL,
-    webSearch: false,
-    reasoningLevel: "medium",
-  };
-  if (typeof window === "undefined") return defaults;
+function loadSettings() {
   try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (raw) {
-      const saved = { ...defaults, ...JSON.parse(raw) } as ChatSettings;
-      // Drop model ids that no longer exist in the catalog (e.g. after the
-      // Pollinations migration) so stale local settings can't break chat.
-      if (!catalogModels.some((m) => m.id === saved.modelId) && !parseCustomModelId(saved.modelId)) {
-        saved.modelId = DEFAULT_MODEL;
-      }
-      return saved;
-    }
-  } catch {}
-  return defaults;
+    return parseChatSettings(typeof window === "undefined" ? null : localStorage.getItem(SETTINGS_KEY),
+      (id) => catalogModels.some((m) => m.id === id) || !!parseCustomModelId(id));
+  } catch {
+    return defaultChatSettings();
+  }
 }
 
 function uid() {
@@ -343,6 +319,7 @@ export default function Chat() {
 
   const [conversations, setConversations] = useState<Conversation[]>(() => loadConversations());
   const [settings, setSettings] = useState(() => loadSettings());
+  const [settingsStorageError, setSettingsStorageError] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(() => {
     const list = loadConversations();
     return list[0]?.id ?? null;
@@ -401,11 +378,16 @@ export default function Chat() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations)); } catch {}
   }, [conversations]);
 
   useEffect(() => {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      setSettingsStorageError(false);
+    } catch {
+      setSettingsStorageError(true);
+    }
   }, [settings]);
 
   const active = conversations.find((c) => c.id === activeId) ?? null;
@@ -416,6 +398,38 @@ export default function Chat() {
       : models[0]);
   }, [active, settings.modelId, models]);
   const isCustomModel = !!parseCustomModelId(activeModel.id);
+  const customModel = parseCustomModelId(activeModel.id);
+  const settingsLimits = chatSettingsLimits(customModel?.model ?? activeModel.id, isCustomModel,
+    customProviders.find((p) => p.id === customModel?.providerId)?.apiFormat, activeModel.contextWindow);
+  const displayedTemperature = Math.min(settings.temperature, settingsLimits.temperatureMax);
+  const displayedMaxTokens = Math.min(settings.maxTokens, settingsLimits.maxOutputTokens);
+  const paramsDialogRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!paramsOpen) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const dialog = paramsDialogRef.current;
+    const focusable = () => Array.from(dialog?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled)') ?? []);
+    focusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setParamsOpen(false);
+      if (event.key !== "Tab") return;
+      const elements = focusable();
+      const first = elements[0], last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onResize = () => { if (desktop.matches) setParamsOpen(false); };
+    desktop.addEventListener("change", onResize);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      desktop.removeEventListener("change", onResize);
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [paramsOpen]);
+
   const creditsBlocked = creditBalanceCents === 0 && !isCustomModel;
 
   const sessionCost = useMemo(
@@ -569,11 +583,9 @@ export default function Chat() {
           signal: controller.signal,
           body: JSON.stringify({
             modelId: custom?.model ?? modelId,
-            temperature: settings.temperature,
-            maxTokens: settings.maxTokens,
-            tools: { webSearch: settings.webSearch },
-            reasoningLevel: settings.reasoningLevel,
-            messages: history,
+            ...chatRequestSettings(settings, history, chatSettingsLimits(custom?.model ?? modelId, !!custom,
+              customProviders.find((p) => p.id === custom?.providerId)?.apiFormat,
+              models.find((m) => m.id === modelId)?.contextWindow)),
           }),
         });
       };
@@ -922,93 +934,123 @@ export default function Chat() {
   );
 
   const ParamsSidebar = (
-    <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-border flex items-center justify-between">
-        <h3 className="font-bold text-sm">Parameters</h3>
+    <div className="flex flex-col h-full min-h-0 min-w-0">
+      <div className="p-4 border-b border-border flex items-center justify-between shrink-0 gap-2">
+        <h3 className="font-bold text-sm">Chat settings</h3>
         <button
           onClick={() => setParamsOpen(false)}
-          className="lg:hidden p-1.5 rounded-md hover:bg-muted"
-          aria-label="Close parameters"
+          className="lg:hidden min-h-11 min-w-11 grid place-items-center rounded-md hover:bg-muted"
+          aria-label="Close chat settings"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
-      <div className="p-4 space-y-6 overflow-y-auto">
+      <div className="p-4 space-y-6 overflow-y-auto overflow-x-hidden min-h-0 flex-1 overscroll-contain">
+        <p className="text-xs text-muted-foreground">Changes apply to your next message or regenerated response across chats. Settings are saved in this browser when storage is available.</p>
+        {settingsStorageError && <p role="status" className="text-xs text-destructive">Browser storage is unavailable. Settings apply for this visit but may not survive a reload.</p>}
         <div className="space-y-2">
-          <div className="flex justify-between text-xs font-mono">
-            <label>Temperature</label>
-            <span className="text-muted-foreground">{settings.temperature.toFixed(1)}</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="2"
-            step="0.1"
-            value={settings.temperature}
-            onChange={(e) => setSettings((s) => ({ ...s, temperature: parseFloat(e.target.value) }))}
-            className="w-full accent-primary"
+          <label htmlFor="chat-system-instructions" className="block text-xs font-mono">System instructions</label>
+          <textarea
+            id="chat-system-instructions"
+            value={settings.systemInstructions}
+            maxLength={SYSTEM_INSTRUCTIONS_LIMIT}
+            onChange={(e) => setSettings((s) => ({ ...s, systemInstructions: e.target.value }))}
+            rows={5}
+            placeholder="Example: Give concise answers and explain assumptions."
+            aria-describedby="chat-system-help"
+            className="w-full min-w-0 min-h-11 resize-y bg-background border border-border rounded-md p-3 text-base sm:text-sm focus:outline-none focus:ring-1 focus:ring-primary"
           />
+          <p id="chat-system-help" className="text-xs text-muted-foreground">Prepended before conversation messages for Span and custom providers. Leave blank for no extra instructions. Up to {SYSTEM_INSTRUCTIONS_LIMIT.toLocaleString()} characters; counts toward input usage.</p>
         </div>
         <div className="space-y-2">
-          <div className="flex justify-between text-xs font-mono">
-            <label>Max Tokens</label>
-            <span className="text-muted-foreground">{settings.maxTokens}</span>
+          <div className="flex justify-between gap-2 text-xs font-mono">
+            <label htmlFor="chat-temperature">Temperature</label>
+            <span className="text-muted-foreground">{displayedTemperature.toFixed(1)}</span>
           </div>
           <input
+            id="chat-temperature"
             type="range"
-            min="256"
-            max="8192"
-            step="256"
-            value={settings.maxTokens}
-            onChange={(e) => setSettings((s) => ({ ...s, maxTokens: parseInt(e.target.value, 10) }))}
-            className="w-full accent-primary"
+            min="0"
+            max={settingsLimits.temperatureMax}
+            step="0.1"
+            value={displayedTemperature}
+            disabled={!settingsLimits.temperatureSupported}
+            aria-describedby="chat-temperature-help"
+            onChange={(e) => setSettings((s) => ({ ...s, temperature: Number(e.target.value) }))}
+            className="w-full min-h-11 accent-primary disabled:opacity-40"
           />
+          <p id="chat-temperature-help" className="text-xs text-muted-foreground">{settingsLimits.temperatureSupported
+            ? `Lower values favor consistency; higher values add variety. Range: 0–${settingsLimits.temperatureMax}.`
+            : "This Span route uses fixed sampling and ignores temperature. Your saved value is retained for other models."}</p>
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="chat-max-tokens" className="block text-xs font-mono">Max output tokens</label>
+          <input
+            id="chat-max-tokens"
+            type="number"
+            min="1"
+            max={settingsLimits.maxOutputTokens}
+            step="1"
+            value={displayedMaxTokens}
+            aria-describedby="chat-max-tokens-help"
+            onChange={(e) => {
+              if (!e.target.value) return;
+              const value = e.target.valueAsNumber;
+              if (Number.isFinite(value)) setSettings((s) => ({ ...s, maxTokens: Math.max(1, Math.min(settingsLimits.maxOutputTokens, Math.floor(value))) }));
+            }}
+            className="w-full min-h-11 bg-background border border-border rounded-md px-3 text-base sm:text-sm font-mono focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+          <p id="chat-max-tokens-help" className="text-xs text-muted-foreground">Response budget, including reasoning where applicable. Span caps requests at {settingsLimits.maxOutputTokens.toLocaleString()} tokens. Providers may impose lower limits; the context window must also fit your messages.</p>
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="chat-web-search" className="flex items-center gap-3 min-h-11 text-sm cursor-pointer">
+            <input id="chat-web-search" type="checkbox" className="w-5 h-5 shrink-0 accent-primary"
+              checked={!isCustomModel && settings.webSearch} disabled={isCustomModel}
+              aria-describedby="chat-web-search-help"
+              onChange={(e) => setSettings((s) => ({ ...s, webSearch: e.target.checked }))} />
+            Web search
+          </label>
+          <p id="chat-web-search-help" className="text-xs text-muted-foreground">{isCustomModel ? "Span web search is unavailable for custom providers." : "Allow the model to search the web when needed. Searches can add usage and latency."}</p>
+        </div>
+        <div className="space-y-2">
+          <label htmlFor="chat-reasoning" className="block text-xs font-mono">Reasoning level</label>
+          <select
+            id="chat-reasoning"
+            value={settings.reasoningLevel}
+            disabled={!settingsLimits.reasoningSupported}
+            aria-describedby="chat-reasoning-help"
+            onChange={(e) => setSettings((s) => ({ ...s, reasoningLevel: e.target.value as "low" | "medium" | "high" }))}
+            className="w-full min-w-0 min-h-11 bg-background border border-border rounded-md px-3 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-primary disabled:opacity-40"
+          >
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+          <p id="chat-reasoning-help" className="text-xs text-muted-foreground">{settingsLimits.reasoningSupported ? "Higher effort allows more thinking and can increase response time and token usage."
+            : "Adjustable reasoning is unavailable on this route. Your preference is saved for supported routes."}</p>
         </div>
         <div className="pt-4 border-t border-border space-y-3">
           <div className="text-xs font-mono text-muted-foreground">Active Model</div>
-          <div className="p-3 rounded-md bg-muted/30 border border-border">
+          <div className="p-3 rounded-md bg-muted/30 border border-border break-words [overflow-wrap:anywhere]">
             <div className="font-medium text-sm">{activeModel.name}</div>
             <div className="text-xs text-muted-foreground font-mono mt-0.5">{activeModel.provider}</div>
             {isCustomModel ? (
-              <p className="mt-3 text-xs text-muted-foreground">Billed directly by your provider. Span web search is unavailable for custom models.</p>
+              <p className="mt-3 text-xs text-muted-foreground">Billed directly by your provider.</p>
             ) : (
               <div className="grid grid-cols-2 gap-2 mt-3 text-xs font-mono">
-                <div>
-                  <div className="text-muted-foreground">Input</div>
-                  <div>${activeModel.inputPrice.toFixed(2)}/M</div>
-                </div>
-                <div>
-                  <div className="text-muted-foreground">Output</div>
-                  <div>${activeModel.outputPrice.toFixed(2)}/M</div>
-                </div>
+                <div><div className="text-muted-foreground">Input</div><div>${activeModel.inputPrice.toFixed(2)}/M</div></div>
+                <div><div className="text-muted-foreground">Output</div><div>${activeModel.outputPrice.toFixed(2)}/M</div></div>
               </div>
             )}
           </div>
         </div>
-        {/* Reasoning level control (only shown for GPT-5/o series) */}
-        {activeModel.id.startsWith("gpt-5") || activeModel.id.startsWith("o") ? (
-          <div className="pt-4 border-t border-border space-y-2">
-            <div className="flex justify-between text-xs font-mono">
-              <label>Reasoning Level</label>
-              <span className="text-muted-foreground capitalize">{settings.reasoningLevel ?? "medium"}</span>
-            </div>
-            <select
-              value={settings.reasoningLevel ?? "medium"}
-              onChange={(e) => setSettings((s) => ({ 
-                ...s, 
-                reasoningLevel: e.target.value as "low" | "medium" | "high" 
-              }))}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-primary"
-            >
-              <option value="low">Low — Faster, less reasoning</option>
-              <option value="medium">Medium — Balanced</option>
-              <option value="high">High — Slower, deeper thinking</option>
-            </select>
-            <p className="text-[11px] text-muted-foreground">
-              Controls how long the model thinks before responding. Higher = better results, slower responses.
-            </p>
-          </div>
-        ) : null}
+        <div className="pt-4 border-t border-border space-y-2">
+          <button type="button" onClick={() => setSettings((s) => defaultChatSettings(s.modelId))}
+            className="w-full min-h-11 flex items-center justify-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-muted">
+            <RotateCcw className="w-4 h-4 shrink-0" /> Reset settings
+          </button>
+          <p className="text-xs text-muted-foreground">Restore default parameters and clear system instructions. Keeps your selected model and conversations.</p>
+        </div>
         <div className="pt-4 border-t border-border">
           <div className="text-xs font-mono text-muted-foreground mb-1">Session Spend</div>
           <div className="font-mono text-2xl">{formatCost(sessionCost)}</div>
@@ -1082,7 +1124,7 @@ export default function Chat() {
         <header className="h-12 sm:h-14 border-b border-border flex items-center justify-between px-2.5 sm:px-4 bg-background z-10 gap-2 shrink-0">
           <button
             onClick={() => setHistoryOpen(true)}
-            className="lg:hidden p-2 -ml-1 rounded-md hover:bg-muted shrink-0"
+            className="lg:hidden min-h-11 min-w-11 grid place-items-center -ml-1 rounded-md hover:bg-muted shrink-0"
             aria-label="Open chat history"
           >
             <Menu className="w-4 h-4" />
@@ -1091,8 +1133,9 @@ export default function Chat() {
           <div className="relative flex-1 min-w-0">
             <select
               value={activeModel.id}
+              aria-label="Chat model"
               onChange={(e) => selectModel(e.target.value)}
-              className="appearance-none w-full bg-transparent font-mono text-xs sm:text-sm border border-border rounded-md pl-3 pr-8 py-1.5 cursor-pointer hover:bg-muted/50 focus:outline-none focus:ring-1 focus:ring-primary truncate font-bold"
+              className="appearance-none w-full min-h-11 bg-transparent font-mono text-xs sm:text-sm border border-border rounded-md pl-3 pr-8 py-1.5 cursor-pointer hover:bg-muted/50 focus:outline-none focus:ring-1 focus:ring-primary truncate font-bold"
             >
               {!models.some((m) => m.id === activeModel.id) && <option value={activeModel.id}>{activeModel.name} (provider unavailable)</option>}
               {models.map((m) => (
@@ -1108,8 +1151,9 @@ export default function Chat() {
             <span className="hidden sm:inline">{formatCost(sessionCost)}</span>
             <button
               onClick={() => setParamsOpen(true)}
-              className="lg:hidden p-2 -mr-1 hover:bg-muted rounded-md"
-              aria-label="Open parameters"
+              className="lg:hidden min-h-11 min-w-11 grid place-items-center -mr-1 hover:bg-muted rounded-md"
+              aria-label="Open chat settings"
+              aria-expanded={paramsOpen}
             >
               <Settings2 className="w-4 h-4" />
             </button>
@@ -1227,6 +1271,7 @@ export default function Chat() {
                     setSettings((s) => ({ ...s, webSearch: !s.webSearch }))
                   }
                   disabled={isCustomModel}
+                  aria-label="Web search"
                   aria-pressed={!isCustomModel && settings.webSearch}
                   title={
                     isCustomModel ? "Web search is unavailable for custom providers" : settings.webSearch
@@ -1269,8 +1314,8 @@ export default function Chat() {
       </div>
 
       {/* Params — desktop fixed sidebar */}
-      <div className="w-72 border-l border-border bg-background hidden lg:block overflow-y-auto shrink-0">
-        {ParamsSidebar}
+      <div className="w-72 border-l border-border bg-background hidden lg:block min-h-0 shrink-0">
+        {!paramsOpen && ParamsSidebar}
       </div>
 
       {/* Params — mobile drawer */}
@@ -1280,8 +1325,9 @@ export default function Chat() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Chat parameters"
-            className="relative w-80 max-w-[90vw] bg-background border-l border-border h-full overflow-y-auto safe-top safe-bottom"
+            aria-label="Chat settings"
+            ref={paramsDialogRef}
+            className="relative w-80 max-w-full bg-background border-l border-border h-[100dvh] min-h-0 overflow-hidden safe-top safe-bottom"
             onClick={(e) => e.stopPropagation()}
           >
             {ParamsSidebar}
